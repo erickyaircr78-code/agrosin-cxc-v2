@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cobros AGROSIN — PILOTO</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{--azul:#1d4ed8;--verde:#15803d;--rojo:#dc2626;--gris:#64748b;--borde:#e2e8f0;--fondo:#f1f5f9;--blanco:#ffffff;--texto:#0f172a;--morado:#7c3aed;--wa:#25D366;}
+body{font-family:'Nunito',sans-serif;background:var(--fondo);min-height:100vh;display:flex;flex-direction:column;}
+.header{background:var(--azul);}
+.header-inner{padding:18px 20px 16px;text-align:center;position:relative;}
+.logo-txt{font-size:11px;font-weight:900;letter-spacing:3px;color:rgba(255,255,255,.55);}
+.titulo{font-size:22px;font-weight:900;color:#fff;margin-top:2px;}
+.subtitulo{font-size:12px;color:rgba(255,255,255,.65);margin-top:3px;}
+.conn{position:absolute;top:18px;right:16px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:rgba(255,255,255,.7);}
+.cdot{width:8px;height:8px;border-radius:50%;background:#86efac;animation:pp 2s ease-in-out infinite;}
+.cdot.off{background:#fca5a5;animation:none;}
+@keyframes pp{0%,100%{opacity:1}50%{opacity:.3}}
+.piloto-banner{background:#fbbf24;color:#78350f;text-align:center;font-size:11px;font-weight:800;padding:5px 8px;letter-spacing:.3px;}
+.cuerpo{flex:1;padding:16px 14px 48px;max-width:480px;margin:0 auto;width:100%;}
+.saludo-fijo{display:flex;align-items:center;gap:8px;background:#eff6ff;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px;color:var(--azul);font-weight:800;}
+.saludo-fijo .cambiar{margin-left:auto;font-weight:700;color:#93c5fd;font-size:11px;cursor:pointer;text-decoration:underline;}
+.avance-card{background:linear-gradient(135deg,#1d4ed8 0%,#1e40af 100%);border-radius:16px;padding:18px 18px 14px;margin-bottom:14px;color:#fff;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.avance-saludo{font-size:13px;font-weight:700;opacity:.8;margin-bottom:10px;letter-spacing:.5px;}
+.avance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.avance-item{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;}
+.avance-item.full{grid-column:1/-1;}
+.avance-lbl{font-size:10px;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.avance-val{font-size:18px;font-weight:900;}
+.avance-val.verde{color:#86efac;}
+.avance-val.rojo{color:#fca5a5;}
+.avance-val.amarillo{color:#fde68a;}
+.avance-bar-bg{height:6px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden;margin-top:6px;}
+.avance-bar-fill{height:100%;border-radius:10px;transition:width .5s ease;}
+.avance-sub{font-size:10px;opacity:.7;margin-top:4px;}
+.tarjeta{background:var(--blanco);border-radius:18px;box-shadow:0 2px 16px rgba(0,0,0,.07);padding:20px 18px;margin-bottom:14px;}
+.tarjeta-titulo{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:var(--azul);margin-bottom:16px;}
+.campo{margin-bottom:13px;}
+.campo label{display:block;font-size:11px;font-weight:800;color:var(--gris);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.campo select,.campo input:not([type="checkbox"]){width:100%;padding:15px 14px;border:2px solid var(--borde);border-radius:12px;font-size:16px;font-family:'Nunito',sans-serif;font-weight:700;background:#f8fafc;color:var(--texto);outline:none;-webkit-appearance:none;appearance:none;}
+.campo input[type="checkbox"]{width:22px;height:22px;flex-shrink:0;accent-color:var(--azul);-webkit-appearance:auto;appearance:auto;}
+.campo select:focus,.campo input:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(29,78,216,.1);background:#fff;}
+.campo input[type=number]{font-size:24px;letter-spacing:.5px;}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.dias-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.dias-radio{display:none;}
+.dia-lbl{display:block;padding:13px 4px;border:2px solid var(--borde);border-radius:12px;background:#f8fafc;font-size:13px;font-weight:800;color:var(--gris);text-align:center;cursor:pointer;user-select:none;}
+.dias-radio:checked+.dia-lbl{background:var(--azul);border-color:var(--azul);color:#fff;box-shadow:0 3px 10px rgba(29,78,216,.35);}
+.btn-reg{width:100%;padding:18px;background:var(--verde);color:#fff;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(21,128,61,.35);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-reg:active{transform:scale(.97);box-shadow:none;}
+.btn-reg:disabled{background:#94a3b8;box-shadow:none;}
+.btn-secundario{width:100%;padding:14px;background:#fff;color:var(--azul);border:2px solid #bfdbfe;border-radius:14px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;margin-top:10px;}
+.btn-wa{width:100%;padding:16px;background:var(--wa);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(37,211,102,.35);margin-top:10px;}
+.btn-morado{background:var(--morado);box-shadow:0 4px 16px rgba(124,58,237,.35);}
+.toggle2{display:flex;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:14px;}
+.toggle2 input{display:none;}
+.toggle2 label{flex:1;text-align:center;padding:11px 6px;border-radius:9px;font-size:13px;font-weight:800;color:var(--gris);cursor:pointer;user-select:none;}
+.toggle2 input:checked+label{background:var(--azul);color:#fff;}
+.sugeridos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.sug-chip{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:16px;padding:5px 10px;font-size:10px;font-weight:700;color:#334155;cursor:pointer;}
+.sug-chip b{color:#0f172a;}
+.tabs{display:flex;gap:8px;margin-bottom:14px;}
+.tab{flex:1;text-align:center;padding:10px 6px;border-radius:10px;font-size:12px;font-weight:800;background:#e2e8f0;color:var(--gris);border:none;cursor:pointer;}
+.tab.act{background:var(--azul);color:#fff;}
+.badge-cont{background:#dc2626;color:#fff;font-size:9px;padding:1px 6px;border-radius:8px;margin-left:4px;}
+.ticket{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.1);}
+.ticket-head{background:var(--azul);color:#fff;padding:18px;text-align:center;}
+.ticket-head .agro{font-size:11px;font-weight:900;letter-spacing:3px;opacity:.7;}
+.ticket-head .tit{font-size:18px;font-weight:900;margin-top:2px;}
+.ticket-body{padding:20px 22px;}
+.ticket-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #e2e8f0;font-size:13px;}
+.ticket-row .lbl{color:var(--gris);font-weight:700;}
+.ticket-row .val{font-weight:800;color:var(--texto);}
+.ticket-monto{text-align:center;padding:14px 0;}
+.ticket-monto .n{font-size:32px;font-weight:900;color:var(--verde);}
+.ticket-monto .l{font-size:11px;color:var(--gris);font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+.ticket-foot{background:#f8fafc;padding:12px 22px;text-align:center;font-size:10px;color:#94a3b8;font-weight:700;}
+.chk-item{display:flex;align-items:center;gap:10px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;}
+.chk-item.off{background:#f8fafc;border-color:var(--borde);}
+.chk-box{width:22px;height:22px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:900;background:var(--azul);}
+.chk-item.off .chk-box{background:transparent;border:2px solid #cbd5e1;}
+.chk-txt{flex:1;}
+.chk-cliente{font-size:12px;font-weight:800;color:var(--texto);}
+.chk-meta{font-size:10px;color:var(--azul);font-weight:700;}
+.chk-monto{font-size:14px;font-weight:900;color:var(--verde);}
+.resumen-sel{background:var(--azul);color:#fff;border-radius:12px;padding:14px 16px;margin:12px 0;}
+.resumen-sel .lbl{font-size:10px;opacity:.75;text-transform:uppercase;letter-spacing:1px;font-weight:800;}
+.resumen-sel .val{font-size:22px;font-weight:900;margin-top:2px;}
+.ruta-grid{display:flex;gap:10px;margin-top:4px;}
+.ruta-btn{flex:1;padding:16px 10px;border-radius:12px;border:2px solid #e2e8f0;background:#f8fafc;text-align:center;cursor:pointer;}
+.ruta-btn.act{border-color:var(--azul);background:#eff6ff;}
+.ruta-ico{font-size:22px;}
+.ruta-txt{font-size:11px;font-weight:800;color:var(--texto);margin-top:4px;}
+.nota-top{font-size:11px;color:var(--verde);font-weight:800;background:#f0fdf4;border-radius:8px;padding:8px 10px;margin-bottom:10px;}
+.entrega-pend{border:1.5px solid #fed7aa;background:#fff7ed;border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;}
+.entrega-pend .fila-cerrada{display:flex;justify-content:space-between;align-items:center;}
+.entrega-pend .titulo-pend{font-size:12px;font-weight:800;color:#0f172a;}
+.entrega-pend .monto-pend{font-size:14px;font-weight:900;color:#92600a;}
+.entrega-pend .fila-abierta{margin-top:10px;padding-top:10px;border-top:1px dashed #fed7aa;}
+.entrega-pend .fila-campos{display:flex;gap:8px;margin-bottom:8px;}
+.entrega-pend select{flex:1;padding:12px 10px;border:2px solid var(--borde);border-radius:10px;font-size:14px;font-weight:700;background:#fff;}
+.entrega-pend input[type=password]{width:76px;padding:12px 8px;border:2px solid var(--borde);border-radius:10px;font-size:16px;font-weight:800;letter-spacing:5px;text-align:center;background:#fff;}
+.entrega-pend .err-pend{color:var(--rojo);font-size:11px;font-weight:700;margin:0 0 8px;}
+.recordado{font-size:10px;color:var(--azul);font-weight:800;margin-top:4px;}
+.diff-box{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:12px;font-weight:700;}
+.diff-box.warn{background:#fff7ed;border:1.5px solid #fed7aa;color:#92600a;}
+.diff-box.ok{background:#f0fdf4;border:1.5px solid #86efac;color:var(--verde);}
+.vacio{text-align:center;color:var(--gris);font-size:13px;padding:22px 0;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(70px);background:#0f172a;color:#fff;padding:13px 26px;border-radius:40px;font-size:14px;font-weight:800;opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;max-width:88vw;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{background:var(--verde);}
+.toast.err{background:var(--rojo);}
+.pantalla{display:none;}
+.pantalla.act{display:block;}
+</style>
+</head>
+<body>
+
+<div class="piloto-banner">🧪 VERSIÓN PILOTO — no es el sistema oficial de AGROSIN</div>
+<div class="header">
+  <div class="header-inner">
+    <div class="conn"><span class="cdot" id="cdot"></span><span id="clbl">Conectando…</span></div>
+    <div class="logo-txt">AGROSIN</div>
+    <div class="titulo">Registro de Cobro</div>
+    <div class="subtitulo">Captura tus pagos del día</div>
+  </div>
+</div>
+
+<div class="cuerpo">
+
+  <!-- Selección de vendedor (solo la primera vez; luego se recuerda) -->
+  <div class="pantalla act" id="pSelectVendedor">
+    <div class="tarjeta">
+      <div class="tarjeta-titulo">👤 ¿Quién eres?</div>
+      <div class="campo">
+        <label>Tu nombre (vendedor piloto)</label>
+        <select id="selVendedor">
+          <option value="">— Selecciona tu nombre —</option>
+          <option>ISRAEL ODIN</option>
+          <option>EVA JOAQUIN</option>
+          <option>DANIEL M</option>
+          <option>RICARDO HDZ J</option>
+          <option>CASAUBON</option>
+          <option>EMILIO</option>
+          <option>EMMANUEL</option>
+          <option>CARLOS RONQUILLO</option>
+          <option>MANUEL TORRES</option>
+          <option>RICARDO BARRERA</option>
+          <option>RAYMUNDO LOPEZ</option>
+          <option>ALFREDO</option>
+          <option>ENRIQUE</option>
+          <option>ENRIQUE ACAP</option>
+          <option>MARTIN REYES</option>
+          <option>CUAUHTEMOC</option>
+          <option>ROSENDO</option>
+          <option>GERARDO HERNANDEZ</option>
+          <option>ABRAHAM</option>
+          <option>ISRAEL</option>
+          <option>JORGE</option>
+          <option>LUIS VENTURA</option>
+          <option>PATY GARCIA</option>
+          <option>ELVIRA</option>
+          <option>JOSE RAMOS</option>
+          <option>ROXANA</option>
+          <option>VICTOR HUGO</option>
+          <option>ALBERTO GARCIA</option>
+          <option>JOSE HERNANDEZ</option>
+          <option>ULISES</option>
+          <option>JUAN CARLOS</option>
+          <option>ROBERTO HDEZ</option>
+          <option>MARCO ANTONIO</option>
+          <option>JUAN OCAÑA</option>
+          <option>FERNANDO GOMEZ</option>
+          <option>RICARDO PEREZ</option>
+          <option>IRMA HDZ</option>
+          <option>OLGA</option>
+          <option>JOSUE</option>
+          <option>RICARDO FIGUEROA</option>
+          <option>DAVID VEGA</option>
+          <option>JOSE LABASTIDA</option>
+          <option>ANTONIO</option>
+          <option>FELIX</option>
+          <option>ESPERANZA</option>
+        </select>
+      </div>
+      <button type="button" class="btn-reg" onclick="fijarVendedor()"><span>✓</span> Continuar</button>
+    </div>
+  </div>
+
+  <!-- App principal -->
+  <div class="pantalla" id="pApp">
+    <div id="avanceCard" style="display:none;"></div>
+    <div class="saludo-fijo">👤 <span id="nombreFijo"></span><span class="cambiar" onclick="cambiarVendedor()">(cambiar)</span></div>
+
+    <div class="tabs">
+      <button type="button" class="tab act" id="tabBtn1" onclick="irTab(1)">1. Registrar cobro</button>
+      <button type="button" class="tab" id="tabBtn2" onclick="irTab(2)">2. Confirmar depósito<span class="badge-cont" id="badgePend" style="display:none;"></span></button>
+    </div>
+
+    <!-- TAB 1: Registrar cobro -->
+    <div id="tab1">
+
+      <div class="tarjeta" id="tarjetaForm">
+        <div class="toggle2">
+          <input type="radio" name="tipoPago" id="tipoEfectivo" checked onchange="cambiarTipo()"><label for="tipoEfectivo">💵 Efectivo</label>
+          <input type="radio" name="tipoPago" id="tipoTransfer" onchange="cambiarTipo()"><label for="tipoTransfer">🏦 Transferencia</label>
+        </div>
+
+        <div class="campo">
+          <label>Número de cliente</label>
+          <input type="text" id="inpCliente" placeholder="Ej. 10067" inputmode="numeric" oninput="filtrarSugeridos()">
+          <div class="sugeridos" id="sugeridos"></div>
+        </div>
+
+        <div class="campo">
+          <label>Monto ($)</label>
+          <input type="number" id="inpMonto" placeholder="0.00" min="1" step="0.01" inputmode="decimal">
+        </div>
+
+        <!-- Solo efectivo -->
+        <div id="bloqueEfectivo">
+          <div class="campo">
+            <label>Día de cobro</label>
+            <div class="dias-grid" id="diasGrid"></div>
+          </div>
+        </div>
+
+        <!-- Solo transferencia -->
+        <div id="bloqueTransfer" style="display:none;">
+          <div class="fila2">
+            <div class="campo"><label>Banco</label>
+              <select id="selBancoTransfer">
+                <option>INBURSA</option><option>BANORTE</option><option>SCOTIABANK</option><option>BANAMEX</option>
+                <option>SANTANDER</option><option>BBVA-9</option><option>BBVA-1</option><option>AZTECA</option>
+                <option>BANBAJIO</option><option>BANREGIO</option>
+              </select>
+            </div>
+            <div class="campo"><label>¿Cuándo lo pagó?</label>
+              <select id="selCuando"><option>Hoy</option><option>Ayer</option><option>Hace 2-3 días</option></select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-reg btn-morado" id="btnEnviar" onclick="registrar()"><span>📸</span> Generar recibo</button>
+      </div>
+
+      <div class="tarjeta" id="tarjetaRecibo" style="display:none;">
+        <div class="ticket" id="ticketHTML"></div>
+        <button type="button" class="btn-wa" onclick="compartirWA()">📤 Compartir por WhatsApp</button>
+        <div style="font-size:11px;color:var(--gris);text-align:center;margin-top:10px;line-height:1.5;">
+          Comparte el recibo con tu cliente para poder registrar tu siguiente cobro.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: Confirmar depósito -->
+    <div id="tab2" style="display:none;">
+      <div class="tarjeta" id="tarjetaPendientes">
+        <div class="tarjeta-titulo">📋 Tus pendientes por confirmar</div>
+        <div class="nota-top">✓ Todo viene seleccionado — desmarca lo que NO va en esta entrega</div>
+        <div id="listaPendientes"></div>
+        <div class="resumen-sel" id="resumenSel" style="display:none;">
+          <div class="lbl">Seleccionado</div>
+          <div class="val" id="resumenValor">$0.00</div>
+        </div>
+        <div id="rutaWrap" style="display:none;">
+          <div class="tarjeta-titulo" style="margin-top:14px;">¿Qué vas a hacer con esto?</div>
+          <div class="ruta-grid">
+            <div class="ruta-btn act" id="rutaBanco" onclick="elegirRuta('banco')">
+              <div class="ruta-ico">🏦</div><div class="ruta-txt">Lo deposito<br>yo en el banco</div>
+            </div>
+            <div class="ruta-btn" id="rutaOficina" onclick="elegirRuta('oficina')">
+              <div class="ruta-ico">🏢</div><div class="ruta-txt">Lo entrego en<br>la oficina (corte)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta" id="tarjetaBanco" style="display:none;">
+        <div class="tarjeta-titulo">🏦 Detalle del depósito</div>
+        <div class="fila2">
+          <div class="campo"><label>Tipo de pago</label>
+            <select id="selTipoDep"><option>Depósito</option><option>Transferencia</option><option>Terminal Bancaria</option></select>
+          </div>
+          <div class="campo"><label>Banco</label><select id="selBancoDep"></select></div>
+        </div>
+        <div class="recordado" id="recordadoTxt" style="display:none;">✓ Puesto automático — así depositaste la última vez</div>
+        <div class="campo" style="margin-top:14px;">
+          <label>Monto que realmente depositaste ($)</label>
+          <input type="number" id="inpMontoReal" step="0.01">
+        </div>
+        <div id="diffBox"></div>
+        <button type="button" class="btn-reg" onclick="confirmarDeposito()"><span>💾</span> Confirmar depósito</button>
+      </div>
+
+      <div class="tarjeta" id="tarjetaOficina" style="display:none;">
+        <div class="tarjeta-titulo">🏢 Entrega en oficina</div>
+        <div style="font-size:12px;color:var(--gris);line-height:1.6;margin-bottom:10px;">
+          Esto solo registra tu intención de entregarlo. Cuando de verdad estés en la oficina, entra a "Tus pendientes" y complétalo ahí — no antes.
+        </div>
+        <button type="button" class="btn-reg" style="background:var(--azul);box-shadow:0 4px 16px rgba(29,78,216,.35);" onclick="registrarPendienteOficina()"><span>🏢</span> Registrar como pendiente de entrega</button>
+      </div>
+
+      <!-- Entregas en oficina ya declaradas, esperando confirmación real -->
+      <div id="entregasPendientesWrap"></div>
+
+      <div class="vacio" id="sinPendientes" style="display:none;">No tienes pendientes por confirmar. 🎉</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ⚠️ CONFIGURACIÓN DE FIREBASE — PILOTO
+   Este bloque es un MARCADOR DE POSICIÓN. Reemplázalo con las
+   credenciales reales cuando crees el proyecto "agrosin-piloto"
+   en https://console.firebase.google.com
+   ============================================================ */
+const FIREBASE_CONFIG_PILOTO = {
+  apiKey:            "AIzaSyCV98hADVWMgoxmOqiYDq-UJW_heAOxqmQ",
+  authDomain:        "agrosin-piloto.firebaseapp.com",
+  databaseURL:       "https://agrosin-piloto-default-rtdb.firebaseio.com",
+  projectId:         "agrosin-piloto",
+  storageBucket:     "agrosin-piloto.firebasestorage.app",
+  messagingSenderId: "247934629147",
+  appId:             "1:247934629147:web:78ba4803722c51de7b8fbe"
+};
+firebase.initializeApp(FIREBASE_CONFIG_PILOTO);
+const db = firebase.database();
+
+/* ============================================================
+   DATOS DE CARTERA — PILOTO
+   ⚠️ Actualizar cada lunes con los saldos reales de ESTOS
+   vendedores, tomados del mismo Excel de antigüedad.
+   Formato: "NOMBRE EXACTO DEL SELECT ARRIBA": monto total
+   ============================================================ */
+const VD_CARTERA = {
+  "ISRAEL ODIN":{t:856887.45},"EVA JOAQUIN":{t:442009.03},
+  "DANIEL M":{t:381480.56},"RICARDO HDZ J":{t:374618.42},
+  "CASAUBON":{t:342198.89},"EMILIO":{t:336433.46},
+  "EMMANUEL":{t:322498.63},"CARLOS RONQUILLO":{t:307933.12},
+  "MANUEL TORRES":{t:277478.83},"RICARDO BARRERA":{t:236419.56},
+  "RAYMUNDO LOPEZ":{t:187524.94},"ALFREDO":{t:186635.35},
+  "ENRIQUE":{t:179581.66},"ENRIQUE ACAP":{t:160434.93},
+  "MARTIN REYES":{t:158998.01},"CUAUHTEMOC":{t:157012.85},
+  "ROSENDO":{t:153586.63},"GERARDO HERNANDEZ":{t:138429.07},
+  "ABRAHAM":{t:136771.68},"ISRAEL":{t:132054.32},
+  "JORGE":{t:127332.92},"LUIS VENTURA":{t:123815.06},
+  "PATY GARCIA":{t:122281.83},"ELVIRA":{t:120152.35},
+  "JOSE RAMOS":{t:120005.52},"ROXANA":{t:97943.50},
+  "VICTOR HUGO":{t:93176.74},"ALBERTO GARCIA":{t:91359.25},
+  "JOSE HERNANDEZ":{t:88323.61},"ULISES":{t:84886.35},
+  "JUAN CARLOS":{t:83869.06},"ROBERTO HDEZ":{t:83640.63},
+  "MARCO ANTONIO":{t:81245.36},"JUAN OCAÑA":{t:78347.66},
+  "FERNANDO GOMEZ":{t:77934.67},"RICARDO PEREZ":{t:69503.98},
+  "IRMA HDZ":{t:58211.56},"OLGA":{t:56406.69},
+  "JOSUE":{t:52052.21},"RICARDO FIGUEROA":{t:39779.42},
+  "DAVID VEGA":{t:31097.00},"JOSE LABASTIDA":{t:25685.78},
+  "ANTONIO":{t:6278.99},"FELIX":{t:1090.02},
+  "ESPERANZA":{t:590.00}
+};
+
+const DIAS = [['lun','Lun'],['mar','Mar'],['mie','Mié'],['jue','Jue'],['vie','Vie'],['sab','Sáb']];
+const BANCOS = ['INBURSA','BANORTE','SCOTIABANK','BANAMEX','SANTANDER','BBVA-9','BBVA-1','AZTECA','BANBAJIO','BANREGIO'];
+
+/* ============================================================
+   ⚠️ ENTREGAS EN OFICINA — PILOTO
+   PIN_OFICINA: código de 4 dígitos que solo debe saber la
+   persona de la oficina que recibe efectivo. Cámbialo cuando
+   quieras — no hace falta tocar nada más.
+   PERSONAL_OFICINA: nombres que aparecen para elegir quién
+   recibió la entrega. Agrega o quita nombres libremente.
+   ============================================================ */
+const PIN_OFICINA = '1234';
+const PERSONAL_OFICINA = ['Contadora Lupita', 'Erick', 'Recepción'];
+
+let miNombre = null, miKey = null;
+let pendientes = [];       // recibos pendientes del vendedor
+let seleccion = {};        // id -> bool
+let rutaActual = 'banco';
+let ultimoTicket = null;
+
+function normKey(n){
+  return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]/g,'_').toUpperCase();
+}
+function fmt(n){ return '$'+(+n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function folioNuevo(){ return 'PIL-'+Date.now().toString().slice(-6); }
+
+let tt;
+function showToast(m, tipo){
+  const t = document.getElementById('toast');
+  t.textContent = m; t.className = 'toast show ' + (tipo||'');
+  clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ---------- Conexión ---------- */
+db.ref('.info/connected').on('value', s=>{
+  const ok = s.val() === true;
+  document.getElementById('cdot').className = 'cdot' + (ok?'':' off');
+  document.getElementById('clbl').textContent = ok ? 'En línea ✓' : 'Sin internet ✗';
+});
+
+/* ---------- Vendedor recordado (localStorage) ---------- */
+function initVendedor(){
+  const guardado = localStorage.getItem('piloto_vendedor');
+  if (guardado && VD_CARTERA[guardado]) {
+    seleccionarVendedor(guardado);
+  } else {
+    document.getElementById('pSelectVendedor').classList.add('act');
+    document.getElementById('pApp').classList.remove('act');
+  }
+}
+function fijarVendedor(){
+  const v = document.getElementById('selVendedor').value;
+  if (!v){ showToast('Selecciona tu nombre', 'err'); return; }
+  localStorage.setItem('piloto_vendedor', v);
+  seleccionarVendedor(v);
+}
+function cambiarVendedor(){
+  localStorage.removeItem('piloto_vendedor');
+  document.getElementById('pApp').classList.remove('act');
+  document.getElementById('pSelectVendedor').classList.add('act');
+}
+function seleccionarVendedor(nombre){
+  miNombre = nombre; miKey = normKey(nombre);
+  document.getElementById('nombreFijo').textContent = nombre;
+  document.getElementById('pSelectVendedor').classList.remove('act');
+  document.getElementById('pApp').classList.add('act');
+  construirDias();
+  cargarBancoRecordado();
+  escucharPendientes();
+  escucharEntregasPendientes();
+  mostrarAvance(nombre);
+}
+
+/* ---------- Tarjeta de avance semanal (igual que el sistema real) ---------- */
+function mostrarAvance(vendor){
+  const card = document.getElementById('avanceCard');
+  if (!vendor){ card.style.display='none'; card.innerHTML=''; return; }
+  const info = VD_CARTERA[vendor];
+  if (!info){ card.style.display='none'; return; }
+  const key = normKey(vendor);
+  db.ref('cobros/'+key).once('value').then(snap=>{
+    const c = snap.val() || {};
+    const dias = ['lun','mar','mie','jue','vie','sab'];
+    const cob = dias.reduce((s,d)=> s+(+c[d]||0), 0);
+    const fal = Math.max(0, info.t - cob);
+    const pct = info.t>0 ? Math.min(100,(cob/info.t)*100) : 0;
+    const colorPct = pct>=60 ? 'verde' : pct>=25 ? 'amarillo' : 'rojo';
+    const colorBarra = pct>=60 ? '#86efac' : pct>=25 ? '#fde68a' : '#fca5a5';
+    let nombreCorto = vendor.split(' ')[0];
+    nombreCorto = nombreCorto.charAt(0).toUpperCase() + nombreCorto.slice(1).toLowerCase();
+    card.innerHTML = `<div class="avance-card">
+      <div class="avance-saludo">👋 Hola ${nombreCorto}, tu avance de esta semana:</div>
+      <div class="avance-grid">
+        <div class="avance-item"><div class="avance-lbl">Total Cartera</div><div class="avance-val">$${Math.round(info.t).toLocaleString('es-MX')}</div></div>
+        <div class="avance-item"><div class="avance-lbl">Cobrado</div><div class="avance-val verde">${cob>0?'$'+Math.round(cob).toLocaleString('es-MX'):'$0'}</div></div>
+        <div class="avance-item"><div class="avance-lbl">Falta por Cobrar</div><div class="avance-val rojo">$${Math.round(fal).toLocaleString('es-MX')}</div></div>
+        <div class="avance-item"><div class="avance-lbl">Avance</div><div class="avance-val ${colorPct}">${pct.toFixed(1)}%</div></div>
+        <div class="avance-item full"><div class="avance-lbl">Progreso</div>
+          <div class="avance-bar-bg"><div class="avance-bar-fill" style="width:${Math.round(pct)}%;background:${colorBarra}"></div></div>
+          <div class="avance-sub">${pct.toFixed(1)}% de tu meta · faltan $${Math.round(fal).toLocaleString('es-MX')}</div>
+        </div>
+      </div></div>`;
+    card.style.display = 'block';
+  }).catch(()=>{ card.style.display='none'; });
+}
+
+/* ---------- Tabs ---------- */
+function irTab(n){
+  document.getElementById('tab1').style.display = n===1 ? '' : 'none';
+  document.getElementById('tab2').style.display = n===2 ? '' : 'none';
+  document.getElementById('tabBtn1').classList.toggle('act', n===1);
+  document.getElementById('tabBtn2').classList.toggle('act', n===2);
+  if (n===2) renderPendientes();
+}
+
+/* ---------- Toggle efectivo / transferencia ---------- */
+function cambiarTipo(){
+  const esTransfer = document.getElementById('tipoTransfer').checked;
+  document.getElementById('bloqueEfectivo').style.display = esTransfer ? 'none' : '';
+  document.getElementById('bloqueTransfer').style.display = esTransfer ? '' : 'none';
+  document.getElementById('btnEnviar').innerHTML = esTransfer
+    ? '<span>📎</span> Registrar pago directo'
+    : '<span>📸</span> Generar recibo';
+  document.getElementById('btnEnviar').className = 'btn-reg' + (esTransfer ? ' btn-morado' : '');
+}
+
+/* ---------- Días ---------- */
+function construirDias(){
+  const cont = document.getElementById('diasGrid');
+  const hoyIdx = new Date().getDay(); // 0=dom
+  const mapa = {1:'lun',2:'mar',3:'mie',4:'jue',5:'vie',6:'sab',0:'sab'};
+  const diaHoy = mapa[hoyIdx];
+  cont.innerHTML = DIAS.map(([k,l])=>`
+    <input type="radio" name="dia" id="dia_${k}" value="${k}" class="dias-radio" ${k===diaHoy?'checked':''}>
+    <label class="dia-lbl" for="dia_${k}">${l}</label>
+  `).join('');
+}
+function diaSeleccionado(){
+  const r = document.querySelector('input[name="dia"]:checked');
+  return r ? r.value : 'lun';
+}
+
+/* ---------- Sugeridos de cliente (últimos usados por este vendedor) ---------- */
+function clientesRecientes(){
+  try { return JSON.parse(localStorage.getItem('piloto_clientes_'+miKey) || '[]'); }
+  catch(e){ return []; }
+}
+function guardarClienteReciente(num, nombre){
+  let lista = clientesRecientes().filter(c => c.num !== num);
+  lista.unshift({num, nombre: nombre||''});
+  lista = lista.slice(0,5);
+  localStorage.setItem('piloto_clientes_'+miKey, JSON.stringify(lista));
+  renderSugeridos();
+}
+function renderSugeridos(){
+  const lista = clientesRecientes();
+  const cont = document.getElementById('sugeridos');
+  if (!lista.length){ cont.innerHTML = ''; return; }
+  cont.innerHTML = lista.map(c =>
+    `<span class="sug-chip" onclick="document.getElementById('inpCliente').value='${c.num}'"><b>${c.num}</b>${c.nombre?(' '+c.nombre):''}</span>`
+  ).join('') + `<span class="sug-chip">¿No tiene número? Escribe el nombre</span>`;
+}
+function filtrarSugeridos(){ /* placeholder: filtrado simple ya cubierto por chips fijos */ }
+
+/* ---------- Banco recordado ---------- */
+function poblarBancos(sel){
+  sel.innerHTML = BANCOS.map(b=>`<option>${b}</option>`).join('');
+}
+function cargarBancoRecordado(){
+  const sel = document.getElementById('selBancoDep');
+  poblarBancos(sel);
+  const guardado = localStorage.getItem('piloto_banco_'+miKey);
+  if (guardado && BANCOS.includes(guardado)) {
+    sel.value = guardado;
+    document.getElementById('recordadoTxt').style.display = '';
+    document.getElementById('recordadoTxt').textContent = '✓ '+guardado+' puesto automático — así depositaste la última vez';
+  }
+}
+
+/* ---------- Registrar cobro (Paso 1) ---------- */
+function registrar(){
+  const cliente = document.getElementById('inpCliente').value.trim();
+  const monto = parseFloat(document.getElementById('inpMonto').value);
+  const esTransfer = document.getElementById('tipoTransfer').checked;
+
+  if (!cliente){ showToast('Pon el número (o nombre) del cliente', 'err'); return; }
+  if (!monto || monto<=0){ showToast('Pon un monto válido', 'err'); return; }
+
+  const folio = folioNuevo();
+  const ahora = new Date();
+  const fecha = ahora.toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+
+  guardarClienteReciente(cliente, '');
+
+  if (esTransfer){
+    const banco = document.getElementById('selBancoTransfer').value;
+    const cuando = document.getElementById('selCuando').value;
+    const dia = diaSeleccionado();
+    const registro = {
+      vendor: miNombre, key: miKey, cliente, monto, tipo: 'Transferencia',
+      banco, cuando, day: dia, ts: ahora.getTime(), fecha, folio, estado: 'confirmado'
+    };
+    db.ref('recibos').push(registro).then(()=>{
+      db.ref('cobros/'+miKey+'/'+dia).transaction(v => (+v||0) + monto);
+      showToast('Pago directo registrado ✓', 'ok');
+      document.getElementById('inpCliente').value = '';
+      document.getElementById('inpMonto').value = '';
+    }).catch(()=> showToast('Error al guardar, intenta de nuevo', 'err'));
+    return;
+  }
+
+  const dia = diaSeleccionado();
+  const registro = {
+    vendor: miNombre, key: miKey, cliente, monto, tipo: 'Efectivo',
+    day: dia, ts: ahora.getTime(), fecha, folio, estado: 'pendiente'
+  };
+  db.ref('recibos').push(registro).then((ref)=>{
+    ultimoTicket = {...registro, id: ref.key};
+    mostrarRecibo(ultimoTicket);
+    document.getElementById('inpMonto').value = '';
+    document.getElementById('inpCliente').value = '';
+  }).catch(()=> showToast('Error al guardar, intenta de nuevo', 'err'));
+}
+
+/* ---------- Recibo (no bloqueante) ---------- */
+function mostrarRecibo(r){
+  document.getElementById('tarjetaForm').style.display = 'none';
+  document.getElementById('tarjetaRecibo').style.display = '';
+  document.getElementById('ticketHTML').innerHTML = `
+    <div class="ticket-head">
+      <div class="agro">AGROSIN</div>
+      <div class="tit">Comprobante de Cobro</div>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-row"><span class="lbl">Folio</span><span class="val">${r.folio}</span></div>
+      <div class="ticket-row"><span class="lbl">Vendedor</span><span class="val">${r.vendor}</span></div>
+      <div class="ticket-row"><span class="lbl">Cliente</span><span class="val">${r.cliente}</span></div>
+      <div class="ticket-row"><span class="lbl">Fecha</span><span class="val">${r.fecha}</span></div>
+      <div class="ticket-monto">
+        <div class="n">${fmt(r.monto)}</div>
+        <div class="l">Monto recibido</div>
+      </div>
+    </div>
+    <div class="ticket-foot">Comprobante generado por la app piloto de cobranza AGROSIN</div>
+  `;
+}
+/* ---------- Generar imagen del ticket (canvas) ---------- */
+function dibujarTicketCanvas(r){
+  const W = 720, H = 760, esc = 2; // esc = escala para que la imagen salga nítida
+  const cv = document.createElement('canvas');
+  cv.width = W*esc; cv.height = H*esc;
+  const ctx = cv.getContext('2d');
+  ctx.scale(esc, esc);
+
+  function rr(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  // Fondo general
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fillRect(0,0,W,H);
+
+  // Tarjeta blanca
+  ctx.save();
+  rr(20,20,W-40,H-40,20); ctx.clip();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(20,20,W-40,H-40);
+
+  // Encabezado azul
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillRect(20,20,W-40,170);
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  ctx.font = '700 20px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('A G R O S I N', W/2, 78);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 34px Arial';
+  ctx.fillText('Comprobante de Cobro', W/2, 130);
+  ctx.restore();
+
+  // Filas de datos
+  const filas = [['Folio', r.folio], ['Vendedor', r.vendor], ['Cliente', r.cliente], ['Fecha', r.fecha]];
+  let y = 235;
+  ctx.textAlign = 'left';
+  filas.forEach(([lbl,val])=>{
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 20px Arial';
+    ctx.fillText(lbl, 60, y);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(val), W-60, y);
+    ctx.textAlign = 'left';
+    // línea punteada
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(60,y+18); ctx.lineTo(W-60,y+18); ctx.stroke();
+    ctx.setLineDash([]);
+    y += 65;
+  });
+
+  // Monto grande
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#15803d';
+  ctx.font = '900 56px Arial';
+  ctx.fillText(fmt(r.monto), W/2, y+80);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '800 18px Arial';
+  ctx.fillText('MONTO RECIBIDO', W/2, y+112);
+
+  // Pie
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(20, H-90, W-40, 70);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '700 15px Arial';
+  ctx.fillText('Comprobante generado por la app de cobranza AGROSIN', W/2, H-50);
+
+  return cv;
+}
+
+/* ---------- Convertir dataURL a Blob de forma SÍNCRONA
+   (evita usar canvas.toBlob, que es asíncrono y en iPhone hace que
+   Safari le quite el permiso a la app para abrir el share nativo) ---------- */
+function dataURLaBlob(dataUrl){
+  const partes = dataUrl.split(',');
+  const mime = partes[0].match(/:(.*?);/)[1];
+  const bstr = atob(partes[1]);
+  let n = bstr.length;
+  const u8 = new Uint8Array(n);
+  while (n--) u8[n] = bstr.charCodeAt(n);
+  return new Blob([u8], { type: mime });
+}
+
+/* ---------- Mostrar la imagen en pantalla para guardarla a mano
+   (plan B: funciona en cualquier celular, incluido iPhone viejo) ---------- */
+function mostrarImagenParaGuardar(dataUrl, textoWA){
+  const overlay = document.createElement('div');
+  overlay.style = 'position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;';
+  overlay.innerHTML = `
+    <img src="${dataUrl}" style="max-width:88%;max-height:60vh;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4);">
+    <div style="color:#fff;font-size:13px;text-align:center;font-weight:700;max-width:320px;line-height:1.5;">
+      Mantén presionada la imagen y elige "Guardar imagen", luego ábrela en WhatsApp.
+    </div>
+    <button type="button" style="padding:14px 22px;background:#25D366;color:#fff;border:none;border-radius:12px;font-weight:900;font-size:14px;">📤 Abrir WhatsApp</button>
+    <button type="button" style="padding:10px 22px;background:transparent;color:#cbd5e1;border:1.5px solid #475569;border-radius:12px;font-weight:800;font-size:13px;">Cerrar</button>
+  `;
+  const [btnWA, btnCerrar] = overlay.querySelectorAll('button');
+  btnWA.onclick = ()=> window.open('https://wa.me/?text=' + encodeURIComponent(textoWA), '_blank');
+  btnCerrar.onclick = ()=> overlay.remove();
+  document.body.appendChild(overlay);
+}
+
+/* ---------- Compartir por WhatsApp (con imagen del ticket) ----------
+   Todo este bloque corre de forma SÍNCRONA desde el toque del botón,
+   para que iPhone permita abrir el menú nativo de compartir. ---------- */
+function compartirWA(){
+  if (!ultimoTicket) return;
+  const t = ultimoTicket;
+  const cv = dibujarTicketCanvas(t);
+  const dataUrl = cv.toDataURL('image/png');
+  const texto = `Comprobante AGROSIN — Folio ${t.folio}`;
+  const nombreArchivo = `Recibo_${t.folio}.png`;
+
+  function continuarSiempre(){
+    // Pase lo que pase con el share, el vendedor SIEMPRE puede seguir —
+    // así ningún problema del celular deja la app "atorada".
+    if (t.id){
+      db.ref('recibos/'+t.id).update({ compartido: true, compartidoTs: Date.now() });
+    }
+    showToast('Recibo enviado ✓', 'ok');
+    seguirCobrando();
+  }
+
+  let archivo = null;
+  try {
+    const blob = dataURLaBlob(dataUrl);
+    archivo = new File([blob], nombreArchivo, { type: 'image/png' });
+  } catch(e){ /* si falla la conversión, usamos el plan B más abajo */ }
+
+  if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    navigator.share({ files: [archivo], title: 'Comprobante AGROSIN', text: texto })
+      .then(continuarSiempre)
+      .catch(()=>{
+        // El vendedor canceló el share, o el sistema lo rechazó (pasa en algunos iPhone):
+        // le mostramos la imagen para que la guarde a mano, y de todos modos avanzamos.
+        mostrarImagenParaGuardar(dataUrl, texto);
+        continuarSiempre();
+      });
+  } else {
+    // Celular sin soporte de compartir imágenes: plan B directo.
+    mostrarImagenParaGuardar(dataUrl, texto);
+    continuarSiempre();
+  }
+}
+function seguirCobrando(){
+  document.getElementById('tarjetaRecibo').style.display = 'none';
+  document.getElementById('tarjetaForm').style.display = '';
+}
+
+/* ---------- Escuchar pendientes en tiempo real ---------- */
+function escucharPendientes(){
+  db.ref('recibos').orderByChild('key').equalTo(miKey).on('value', snap=>{
+    pendientes = [];
+    snap.forEach(c=>{
+      const v = c.val();
+      if (v.estado === 'pendiente') pendientes.push({...v, id: c.key});
+    });
+    pendientes.sort((a,b)=> a.ts - b.ts);
+    seleccion = {};
+    pendientes.forEach(p => seleccion[p.id] = true); // todo preseleccionado
+    actualizarBadgePend();
+    if (document.getElementById('tab2').style.display !== 'none') renderPendientes();
+  });
+}
+function actualizarBadgePend(){
+  const total = pendientes.length + entregasPendientes.length;
+  const badge = document.getElementById('badgePend');
+  if (total){ badge.style.display=''; badge.textContent = total; }
+  else { badge.style.display = 'none'; }
+}
+
+/* ---------- Render Paso 2 ---------- */
+function renderPendientes(){
+  const cont = document.getElementById('listaPendientes');
+  if (!pendientes.length){
+    cont.innerHTML = '';
+    document.getElementById('resumenSel').style.display = 'none';
+    document.getElementById('rutaWrap').style.display = 'none';
+    document.getElementById('tarjetaBanco').style.display = 'none';
+    document.getElementById('tarjetaOficina').style.display = 'none';
+    document.getElementById('sinPendientes').style.display = entregasPendientes.length ? 'none' : '';
+    return;
+  }
+  document.getElementById('sinPendientes').style.display = 'none';
+  cont.innerHTML = pendientes.map(p=>{
+    const on = !!seleccion[p.id];
+    return `<div class="chk-item ${on?'':'off'}" onclick="toggleSel('${p.id}')">
+      <div class="chk-box">${on?'✓':''}</div>
+      <div class="chk-txt"><div class="chk-cliente">${p.cliente}</div><div class="chk-meta">${p.fecha}</div></div>
+      <div class="chk-monto">${fmt(p.monto)}</div>
+    </div>`;
+  }).join('');
+  actualizarResumen();
+}
+function toggleSel(id){
+  seleccion[id] = !seleccion[id];
+  renderPendientes();
+}
+function seleccionados(){
+  return pendientes.filter(p => seleccion[p.id]);
+}
+function actualizarResumen(){
+  const sel = seleccionados();
+  const total = sel.reduce((s,p)=>s+p.monto,0);
+  const rSel = document.getElementById('resumenSel');
+  const rWrap = document.getElementById('rutaWrap');
+  if (sel.length){
+    rSel.style.display = '';
+    document.getElementById('resumenValor').textContent = fmt(total) + ' ('+sel.length+' cliente'+(sel.length>1?'s':'')+')';
+    rWrap.style.display = '';
+    document.getElementById('inpMontoReal').value = total.toFixed(2);
+  } else {
+    rSel.style.display = 'none';
+    rWrap.style.display = 'none';
+    document.getElementById('tarjetaBanco').style.display = 'none';
+    document.getElementById('tarjetaOficina').style.display = 'none';
+  }
+}
+
+/* ---------- Elegir ruta ---------- */
+function elegirRuta(r){
+  rutaActual = r;
+  document.getElementById('rutaBanco').classList.toggle('act', r==='banco');
+  document.getElementById('rutaOficina').classList.toggle('act', r==='oficina');
+  document.getElementById('tarjetaBanco').style.display = r==='banco' ? '' : 'none';
+  document.getElementById('tarjetaOficina').style.display = r==='oficina' ? '' : 'none';
+  if (r==='banco') calcularDiferencia();
+}
+document.addEventListener('input', e=>{
+  if (e.target && e.target.id === 'inpMontoReal') calcularDiferencia();
+});
+function calcularDiferencia(){
+  const sel = seleccionados();
+  const total = sel.reduce((s,p)=>s+p.monto,0);
+  const real = parseFloat(document.getElementById('inpMontoReal').value) || 0;
+  const diff = real - total;
+  const box = document.getElementById('diffBox');
+  if (Math.abs(diff) < 0.005){
+    box.innerHTML = `<div class="diff-box ok">✓ El monto coincide exacto con lo cobrado.</div>`;
+  } else if (diff < 0){
+    // Depositó MENOS de lo cobrado (redondeo del cajero). No se pregunta nada
+    // más aquí — este faltante se manda solo a "Tus pendientes" al confirmar.
+    box.innerHTML = `<div class="diff-box warn">⚠️ Falta ${fmt(Math.abs(diff))} por depositar. Al confirmar, se agrega solo a tus pendientes para que lo entregues después en oficina.</div>`;
+  } else {
+    box.innerHTML = `<div class="diff-box warn">⚠️ Depositaste ${fmt(diff)} de más — se guarda como ajuste, no afecta tu avance.</div>`;
+  }
+}
+
+/* ---------- Confirmar depósito (ruta banco) ---------- */
+function confirmarDeposito(){
+  const sel = seleccionados();
+  if (!sel.length){ showToast('Selecciona al menos un pendiente', 'err'); return; }
+  const banco = document.getElementById('selBancoDep').value;
+  const tipo = document.getElementById('selTipoDep').value;
+  const total = sel.reduce((s,p)=>s+p.monto,0);
+  const real = parseFloat(document.getElementById('inpMontoReal').value) || total;
+  const diferencia = +(real - total).toFixed(2);
+  const hayFaltante = diferencia < -0.005;
+
+  localStorage.setItem('piloto_banco_'+miKey, banco);
+
+  const deposito = {
+    vendor: miNombre, key: miKey, banco, tipo,
+    totalCobrado: total, montoReal: real, diferencia,
+    ts: Date.now(), reciboIds: sel.map(p=>p.id)
+  };
+
+  db.ref('depositos').push(deposito).then((refD)=>{
+    const updates = {};
+    sel.forEach(p=>{
+      updates['recibos/'+p.id+'/estado'] = 'confirmado';
+      updates['recibos/'+p.id+'/rutaFinal'] = 'banco';
+      updates['recibos/'+p.id+'/depositoId'] = refD.key;
+    });
+    let cadena = db.ref().update(updates).then(()=>{
+      sel.forEach(p=>{
+        db.ref('cobros/'+miKey+'/'+p.day).transaction(v => (+v||0) + p.monto);
+      });
+    });
+    if (hayFaltante){
+      // El sobrante que no cupo en el depósito se manda directo a pendientes,
+      // SIN pedir quién lo recibió todavía — eso se pregunta hasta que de
+      // verdad esté en la oficina, en la tarjeta de "Tus pendientes".
+      cadena = cadena.then(()=> db.ref('entregasOficina').push({
+        vendor: miNombre, key: miKey,
+        totalCobrado: Math.abs(diferencia), tipo: 'faltante_redondeo',
+        estado: 'pendiente', depositoId: refD.key, ts: Date.now()
+      }));
+    }
+    return cadena;
+  }).then(()=>{
+    showToast(hayFaltante ? 'Depósito confirmado — faltante agregado a pendientes ✓' : 'Depósito confirmado ✓', 'ok');
+    document.getElementById('tarjetaBanco').style.display = 'none';
+  }).catch(()=> showToast('Error al confirmar, intenta de nuevo', 'err'));
+}
+
+/* ---------- Registrar como pendiente de entrega (ruta oficina) ----------
+   Solo declara la intención — NO pide quién lo recibió todavía. Eso se
+   completa después, ya en la oficina, desde la tarjeta de pendientes. ---------- */
+function registrarPendienteOficina(){
+  const sel = seleccionados();
+  if (!sel.length){ showToast('Selecciona al menos un pendiente', 'err'); return; }
+  const total = sel.reduce((s,p)=>s+p.monto,0);
+
+  const entrega = {
+    vendor: miNombre, key: miKey,
+    totalCobrado: total, tipo: 'completa', estado: 'pendiente',
+    ts: Date.now(), reciboIds: sel.map(p=>p.id)
+  };
+
+  db.ref('entregasOficina').push(entrega).then((refE)=>{
+    const updates = {};
+    sel.forEach(p=>{
+      // Estado intermedio: ya no aparece en "selecciona qué vas a hacer",
+      // pero tampoco cuenta como confirmado hasta la entrega real.
+      updates['recibos/'+p.id+'/estado'] = 'en_transito_oficina';
+      updates['recibos/'+p.id+'/entregaId'] = refE.key;
+    });
+    return db.ref().update(updates);
+  }).then(()=>{
+    showToast('Se agregó a tus pendientes — complétalo en la oficina', 'ok');
+    document.getElementById('tarjetaOficina').style.display = 'none';
+  }).catch(()=> showToast('Error al registrar, intenta de nuevo', 'err'));
+}
+
+/* ---------- Entregas en oficina pendientes de confirmar de verdad ---------- */
+let entregasPendientes = [];
+function escucharEntregasPendientes(){
+  db.ref('entregasOficina').orderByChild('key').equalTo(miKey).on('value', snap=>{
+    entregasPendientes = [];
+    snap.forEach(c=>{
+      const v = c.val();
+      if (v.estado === 'pendiente') entregasPendientes.push({...v, id: c.key});
+    });
+    entregasPendientes.sort((a,b)=> a.ts - b.ts);
+    actualizarBadgePend();
+    renderEntregasPendientes();
+    if (pendientes.length === 0) {
+      document.getElementById('sinPendientes').style.display = entregasPendientes.length ? 'none' : '';
+    }
+  });
+}
+function renderEntregasPendientes(){
+  const cont = document.getElementById('entregasPendientesWrap');
+  cont.innerHTML = entregasPendientes.map(e=>{
+    const titulo = e.tipo === 'faltante_redondeo' ? 'Faltante por entregar en oficina' : 'Entrega completa en oficina';
+    const opciones = PERSONAL_OFICINA.map(n=>`<option>${n}</option>`).join('');
+    return `<div class="entrega-pend" data-id="${e.id}" onclick="toggleEntregaPend('${e.id}')">
+      <div class="fila-cerrada">
+        <div class="titulo-pend">${titulo}</div>
+        <div class="monto-pend">${fmt(e.totalCobrado)}</div>
+      </div>
+      <div class="fila-abierta" id="abierta_${e.id}" style="display:none;">
+        <div class="fila-campos">
+          <select id="quien_${e.id}" onclick="event.stopPropagation()">
+            <option value="">¿Quién te lo recibe?</option>
+            ${opciones}
+          </select>
+          <input type="password" id="pin_${e.id}" maxlength="4" placeholder="PIN" inputmode="numeric" onclick="event.stopPropagation()">
+        </div>
+        <div class="err-pend" id="err_${e.id}" style="display:none;">Falta elegir quién y poner el PIN correcto</div>
+        <button type="button" class="btn-reg" style="padding:12px;font-size:14px;" onclick="event.stopPropagation();confirmarEntregaPendiente('${e.id}')">Confirmar entrega</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleEntregaPend(id){
+  const el = document.getElementById('abierta_'+id);
+  if (!el) return;
+  const abierta = el.style.display !== 'none';
+  el.style.display = abierta ? 'none' : '';
+}
+function confirmarEntregaPendiente(id){
+  const quien = document.getElementById('quien_'+id).value;
+  const pin = document.getElementById('pin_'+id).value.trim();
+  const err = document.getElementById('err_'+id);
+  if (!quien || pin !== PIN_OFICINA){
+    err.style.display = '';
+    return;
+  }
+  err.style.display = 'none';
+
+  const entrega = entregasPendientes.find(e=>e.id===id);
+  if (!entrega) return;
+
+  db.ref('entregasOficina/'+id).update({
+    estado: 'confirmado', recibidoPor: quien, confirmadoTs: Date.now()
+  }).then(()=>{
+    if (entrega.tipo !== 'completa' || !entrega.reciboIds || !entrega.reciboIds.length) return;
+    // La entrega completa (a diferencia del faltante de redondeo) es lo que
+    // suma al avance — se agrega hasta esta confirmación final, no cuando se
+    // declaró. Leemos cada recibo real para sumarlo en su día correcto.
+    return Promise.all(entrega.reciboIds.map(rid =>
+      db.ref('recibos/'+rid).once('value').then(snap=>{
+        const r = snap.val();
+        if (!r) return;
+        return db.ref('recibos/'+rid+'/estado').set('confirmado').then(()=>
+          db.ref('cobros/'+miKey+'/'+r.day).transaction(v => (+v||0) + r.monto)
+        );
+      })
+    ));
+  }).then(()=>{
+    showToast('Entrega confirmada ✓', 'ok');
+  }).catch(()=> showToast('Error al confirmar, intenta de nuevo', 'err'));
+}
+
+/* ---------- Init ---------- */
+initVendedor();
+elegirRuta('banco');
+</script>
+</body>
+</html>
