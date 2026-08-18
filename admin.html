@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TABLERO COBRANZA — AGROSIN PILOTO</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+:root{--bg:#f0f2f5;--sur:#fff;--str:#f4f6f9;--brd:#dde1e9;--brd2:#c5cad4;--ink:#0f1923;--ink2:#4a5568;--ink3:#8a97a8;--acc:#1a56db;--grn:#0d7a4e;--red:#b91c1c;--red2:#fee2e2;--org:#c2410c;--shd:0 1px 4px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:13px;min-height:100vh;}
+.piloto-banner{background:#fbbf24;color:#78350f;text-align:center;font-size:11px;font-weight:800;padding:5px 8px;letter-spacing:.3px;}
+.tb{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.tb-l{display:flex;align-items:center;gap:14px;}
+.brand{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3px;}
+.tb-ttl{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:1.5px;text-transform:uppercase;}
+.tb-r{display:flex;align-items:center;gap:8px;}
+.cbx{display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,.5);}
+.cdot{width:8px;height:8px;border-radius:50%;background:#86efac;animation:pp 2s infinite;}
+.cdot.off{background:#fca5a5;animation:none;}
+@keyframes pp{0%,100%{opacity:1}50%{opacity:.3}}
+.cards{display:flex;flex-wrap:wrap;gap:12px;padding:16px 22px 0;}
+.card{background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:14px 16px;box-shadow:var(--shd);width:calc(25% - 9px);}
+.clbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink3);margin-bottom:5px;}
+.cval{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;}
+.csub{font-size:10px;color:var(--ink3);margin-top:2px;}
+.ca{color:var(--acc);}.cg{color:var(--grn);}.cr{color:var(--red);}.co{color:var(--org);}
+
+.alerta-oficina{display:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border-radius:10px;padding:16px 20px;margin:16px 22px 0;box-shadow:0 4px 20px rgba(220,38,38,.4);align-items:center;gap:16px;animation:pulseAlert 2s infinite;}
+.alerta-oficina.show{display:flex;}
+@keyframes pulseAlert{0%,100%{box-shadow:0 4px 20px rgba(220,38,38,.4);}50%{box-shadow:0 4px 34px rgba(220,38,38,.75);}}
+.alerta-oficina .aico{font-size:34px;flex-shrink:0;}
+.alerta-oficina .atxt{flex:1;}
+.alerta-oficina .amonto{font-size:28px;font-weight:900;font-family:'IBM Plex Mono',monospace;line-height:1;}
+.alerta-oficina .asub{font-size:12px;opacity:.9;margin-top:4px;font-weight:600;}
+
+.main{padding:16px 22px 40px;}
+.stl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink2);margin-bottom:10px;display:block;}
+
+.tabsAdmin{display:flex;gap:8px;margin-bottom:16px;}
+.tabAdminBtn{padding:9px 16px;border-radius:6px;border:1px solid var(--brd2);background:var(--sur);color:var(--ink2);font-size:12px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;}
+.tabAdminBtn.act{background:var(--acc);color:#fff;border-color:var(--acc);}
+.panelAdmin{display:none;}
+.panelAdmin.act{display:block;}
+
+.tbl-o{background:var(--sur);border:1px solid var(--brd);border-radius:8px;box-shadow:var(--shd);overflow:hidden;}
+.tbl-s{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:760px;}
+thead th{background:var(--ink);color:rgba(255,255,255,.8);font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1px;padding:9px 10px;text-align:left;font-weight:500;white-space:nowrap;border-right:1px solid rgba(255,255,255,.07);}
+thead th.sortable{cursor:pointer;user-select:none;}
+thead th.sortable:hover{background:#1a2535;}
+.hm{background:#0d3326!important;}
+tbody tr{border-bottom:1px solid var(--brd);}
+tbody tr:nth-child(even){background:var(--str);}
+tbody tr.atrasado{background:rgba(185,28,28,.05)!important;}
+tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px solid var(--brd);}
+.tn{font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:right;}
+.ttot{font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:right;font-weight:600;color:var(--acc);}
+.tcob{font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:right;font-weight:600;color:var(--grn);}
+.tfal{font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:right;font-weight:700;}
+.fok{color:var(--grn);}.fwr{color:#92600a;}.fbd{color:var(--red);font-weight:700;}
+.vname{font-weight:600;font-size:12px;}
+.prw{display:flex;align-items:center;gap:5px;}
+.prb{flex:1;height:4px;background:var(--brd);border-radius:10px;overflow:hidden;min-width:44px;}
+.prf{height:100%;border-radius:10px;}
+.prp{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink2);min-width:30px;text-align:right;}
+
+.pnlHdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.pnlHdr .pnlSub{font-size:11px;color:var(--ink3);}
+.barraTotales{position:sticky;top:52px;z-index:60;background:#1a2c4e;border-radius:8px;padding:10px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;gap:0;}
+.btCol{flex:1;}
+.btLbl{font-size:9px;color:#93c5fd;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.btVal{font-family:'IBM Plex Mono',monospace;font-weight:700;color:#fff;font-size:15px;}
+.btVal.btRojo{color:#fca5a5;}
+.btVal.btAmarillo{color:#fbbf24;}
+.btVal.btAzulClaro{color:#93c5fd;}
+.filtrosRecibos{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.filtroGrupo{display:flex;gap:6px;}
+.filtroBtn{padding:6px 14px;border-radius:6px;border:1px solid var(--brd2);background:var(--sur);color:var(--ink2);font-size:11px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;}
+.filtroBtn.act{background:var(--ink);color:#fff;border-color:var(--ink);}
+#filtroVendedorSel{padding:6px 12px;border-radius:6px;border:1px solid var(--brd2);font-size:11px;font-family:'IBM Plex Sans',sans-serif;background:var(--sur);color:var(--ink2);}
+.resumenVend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.resumenCard{background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:12px 16px;box-shadow:var(--shd);flex:1;min-width:190px;}
+.resumenCard .rvNombre{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.resumenCard .rvRow{display:flex;justify-content:space-between;align-items:baseline;}
+.resumenCard .rvClientes{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--acc);}
+.resumenCard .rvClientesLbl{font-size:10px;color:var(--ink3);}
+.resumenCard .rvMonto{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:var(--grn);margin-top:4px;}
+.btnExport{padding:7px 14px;border-radius:6px;border:none;background:var(--grn);color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;display:inline-flex;align-items:center;gap:5px;}
+.btnExport:hover{background:#0a5f3d;}
+
+.rmonto{font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--grn);}
+.rfolio{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink3);}
+.rpill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.rpill.dep{background:#dcfce7;color:var(--grn);}
+.rpill.pend{background:#fef3c7;color:#92600a;}
+.rpill.atr{background:var(--red2);color:var(--red);}
+.remp{padding:20px;text-align:center;color:var(--ink3);font-size:12px;}
+</style>
+</head>
+<body>
+
+<div class="piloto-banner">🧪 TABLERO PILOTO — separado de la producción, solo vendedores de prueba</div>
+<div class="tb">
+  <div class="tb-l">
+    <div class="brand">AGROSIN</div>
+    <div class="tb-ttl">Piloto — Reconciliación de Cobros</div>
+  </div>
+  <div class="tb-r">
+    <div class="cbx"><span class="cdot" id="cdot"></span><span id="clbl">Conectando…</span></div>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card"><div class="clbl">Total Cartera (piloto)</div><div class="cval ca" id="cT">—</div><div class="csub" id="cV">—</div></div>
+  <div class="card"><div class="clbl">Total Cobrado</div><div class="cval cg" id="cC">—</div><div class="csub" id="cCP">—</div></div>
+  <div class="card"><div class="clbl">Falta Cobrar</div><div class="cval cr" id="cF">—</div><div class="csub" id="cFP">—</div></div>
+  <div class="card"><div class="clbl">Sin confirmar &gt;48h</div><div class="cval co" id="cA">—</div><div class="csub">recibos atrasados</div></div>
+</div>
+
+<div class="alerta-oficina" id="alertaOficina">
+  <div class="aico">⚠️</div>
+  <div class="atxt">
+    <div class="amonto" id="alertaMonto">$0.00</div>
+    <div class="asub" id="alertaSub">todavía sin entregar en oficina</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="tabsAdmin">
+    <button type="button" class="tabAdminBtn act" id="tabBtnSeg" onclick="irTabAdmin('seg')">📊 Seguimiento</button>
+    <button type="button" class="tabAdminBtn" id="tabBtnRecon" onclick="irTabAdmin('recon')">🧾 Reconciliación de Depósitos</button>
+    <button type="button" class="tabAdminBtn" id="tabBtnRecibos" onclick="irTabAdmin('recibos')">📇 Control de Recibos</button>
+  </div>
+
+  <div class="panelAdmin act" id="panelSeg">
+    <div class="tbl-o">
+      <div class="tbl-s">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" onclick="ordSeg('n')">Vendedor ↕</th>
+              <th class="tn sortable" onclick="ordSeg('t')">Total Cartera ↕</th>
+              <th class="hm tn sortable" onclick="ordSeg('cob')">Cobrado (confirmado) ↕</th>
+              <th class="hm sortable" onclick="ordSeg('p')">Avance ↕</th>
+              <th class="hm tn sortable" onclick="ordSeg('fal')">Falta ↕</th>
+            </tr>
+          </thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panelAdmin" id="panelRecon">
+    <div class="pnlHdr">
+      <span class="pnlSub">Cobrado (recibos) vs. confirmado (banco / oficina) — clic en un encabezado para ordenar</span>
+      <button type="button" class="btnExport" onclick="exportarRecon()">⬇ Exportar a Excel</button>
+    </div>
+
+    <div class="barraTotales" id="barraTotales">
+      <div class="btCol"><div class="btLbl">Cobrado</div><div class="btVal" id="btCobrado">$0.00</div></div>
+      <div class="btCol"><div class="btLbl">Depositado</div><div class="btVal" id="btDepositado">$0.00</div></div>
+      <div class="btCol"><div class="btLbl">Entregado</div><div class="btVal" id="btEntregado">$0.00</div></div>
+      <div class="btCol"><div class="btLbl">Ajuste</div><div class="btVal" id="btAjuste">$0.00</div></div>
+      <div class="btCol"><div class="btLbl">Sin confirmar</div><div class="btVal btRojo" id="btSinConfirmar">$0.00</div></div>
+    </div>
+
+    <div class="tbl-o">
+      <div class="tbl-s">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" onclick="ordRecon('vendor')">Vendedor ↕</th>
+              <th class="tn sortable" onclick="ordRecon('cobrado')">Cobrado (recibos) ↕</th>
+              <th class="tn sortable" onclick="ordRecon('depositado')">Depositado (banco) ↕</th>
+              <th class="tn sortable" onclick="ordRecon('entregado')">Entregado (oficina) ↕</th>
+              <th class="tn sortable" onclick="ordRecon('diferencia')">Diferencia sin explicar ↕</th>
+              <th class="sortable" onclick="ordRecon('estadoTxt')">Estado ↕</th>
+            </tr>
+          </thead>
+          <tbody id="reconBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panelAdmin" id="panelRecibos">
+    <div class="pnlHdr">
+      <span class="pnlSub">Todos los cobros registrados, en tiempo real — clic en un encabezado para ordenar</span>
+      <button type="button" class="btnExport" onclick="exportarRecibos()">⬇ Exportar a Excel</button>
+    </div>
+
+    <div class="filtrosRecibos">
+      <div class="filtroGrupo">
+        <button type="button" class="filtroBtn act" id="fPerHoy" onclick="setFiltroPeriodo('hoy')">Hoy</button>
+        <button type="button" class="filtroBtn" id="fPerSemana" onclick="setFiltroPeriodo('semana')">Esta semana</button>
+        <button type="button" class="filtroBtn" id="fPerTodos" onclick="setFiltroPeriodo('todos')">Todos</button>
+      </div>
+      <select id="filtroVendedorSel" onchange="setFiltroVendedor(this.value)">
+        <option value="">Todos los vendedores</option>
+      </select>
+    </div>
+
+    <div id="resumenVendedoresWrap"></div>
+
+    <div class="tbl-o">
+      <div class="tbl-s">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" onclick="ordRecibos('vendor')">Vendedor ↕</th>
+              <th class="sortable" onclick="ordRecibos('cliente')">Cliente ↕</th>
+              <th class="tn sortable" onclick="ordRecibos('monto')">Monto ↕</th>
+              <th class="sortable" onclick="ordRecibos('folio')">Folio ↕</th>
+              <th class="sortable" onclick="ordRecibos('fecha')">Generado ↕</th>
+              <th class="sortable" onclick="ordRecibos('estadoTxt')">Estado ↕</th>
+            </tr>
+          </thead>
+          <tbody id="recibosBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ⚠️ MISMA CONFIGURACIÓN QUE PILOTO_index.html — reemplazar al crear el proyecto real */
+const FIREBASE_CONFIG_PILOTO = {
+  apiKey:            "AIzaSyCV98hADVWMgoxmOqiYDq-UJW_heAOxqmQ",
+  authDomain:        "agrosin-piloto.firebaseapp.com",
+  databaseURL:       "https://agrosin-piloto-default-rtdb.firebaseio.com",
+  projectId:         "agrosin-piloto",
+  storageBucket:     "agrosin-piloto.firebasestorage.app",
+  messagingSenderId: "247934629147",
+  appId:             "1:247934629147:web:78ba4803722c51de7b8fbe"
+};
+firebase.initializeApp(FIREBASE_CONFIG_PILOTO);
+const db = firebase.database();
+
+/* ⚠️ Actualizar cada lunes con los saldos reales de estos vendedores */
+const VD = [
+  { n: "ISRAEL ODIN", t: 856887.45 },
+  { n: "EVA JOAQUIN", t: 442009.03 },
+  { n: "DANIEL M", t: 381480.56 },
+  { n: "RICARDO HDZ J", t: 374618.42 },
+  { n: "CASAUBON", t: 342198.89 },
+  { n: "EMILIO", t: 336433.46 },
+  { n: "EMMANUEL", t: 322498.63 },
+  { n: "CARLOS RONQUILLO", t: 307933.12 },
+  { n: "MANUEL TORRES", t: 277478.83 },
+  { n: "RICARDO BARRERA", t: 236419.56 },
+  { n: "RAYMUNDO LOPEZ", t: 187524.94 },
+  { n: "ALFREDO", t: 186635.35 },
+  { n: "ENRIQUE", t: 179581.66 },
+  { n: "ENRIQUE ACAP", t: 160434.93 },
+  { n: "MARTIN REYES", t: 158998.01 },
+  { n: "CUAUHTEMOC", t: 157012.85 },
+  { n: "ROSENDO", t: 153586.63 },
+  { n: "GERARDO HERNANDEZ", t: 138429.07 },
+  { n: "ABRAHAM", t: 136771.68 },
+  { n: "ISRAEL", t: 132054.32 },
+  { n: "JORGE", t: 127332.92 },
+  { n: "LUIS VENTURA", t: 123815.06 },
+  { n: "PATY GARCIA", t: 122281.83 },
+  { n: "ELVIRA", t: 120152.35 },
+  { n: "JOSE RAMOS", t: 120005.52 },
+  { n: "ROXANA", t: 97943.50 },
+  { n: "VICTOR HUGO", t: 93176.74 },
+  { n: "ALBERTO GARCIA", t: 91359.25 },
+  { n: "JOSE HERNANDEZ", t: 88323.61 },
+  { n: "ULISES", t: 84886.35 },
+  { n: "JUAN CARLOS", t: 83869.06 },
+  { n: "ROBERTO HDEZ", t: 83640.63 },
+  { n: "MARCO ANTONIO", t: 81245.36 },
+  { n: "JUAN OCAÑA", t: 78347.66 },
+  { n: "FERNANDO GOMEZ", t: 77934.67 },
+  { n: "RICARDO PEREZ", t: 69503.98 },
+  { n: "IRMA HDZ", t: 58211.56 },
+  { n: "OLGA", t: 56406.69 },
+  { n: "JOSUE", t: 52052.21 },
+  { n: "RICARDO FIGUEROA", t: 39779.42 },
+  { n: "DAVID VEGA", t: 31097.00 },
+  { n: "JOSE LABASTIDA", t: 25685.78 },
+  { n: "ANTONIO", t: 6278.99 },
+  { n: "FELIX", t: 1090.02 },
+  { n: "ESPERANZA", t: 590.00 }
+];
+const DAYS = ['lun','mar','mie','jue','vie','sab'];
+
+function poblarFiltroVendedor(){
+  const sel = document.getElementById('filtroVendedorSel');
+  sel.innerHTML = '<option value="">Todos los vendedores</option>' +
+    VD.map(v => `<option value="${v.n}">${v.n}</option>`).join('');
+}
+function setFiltroPeriodo(p){
+  filtroPeriodo = p;
+  ['hoy','semana','todos'].forEach(k=>{
+    document.getElementById('fPer'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('act', k===p);
+  });
+  renderRecibos();
+}
+function setFiltroVendedor(v){
+  filtroVendedor = v;
+  renderRecibos();
+}
+function pasaFiltroPeriodo(ts){
+  const ahora = new Date();
+  const fecha = new Date(ts);
+  if (filtroPeriodo === 'hoy'){
+    return fecha.toDateString() === ahora.toDateString();
+  }
+  if (filtroPeriodo === 'semana'){
+    return (ahora - fecha) <= 7*24*3600*1000;
+  }
+  return true; // 'todos'
+}
+
+let cobrosDB = {}, recibosDB = {}, depositosDB = {}, entregasDB = {};
+let segSort = { col: null, dir: 1 };
+let reconSort = { col: null, dir: 1 };
+let recibosSort = { col: null, dir: 1 };
+let reconRowsCache = [];
+let recibosRowsCache = [];
+let filtroPeriodo = 'hoy';
+let filtroVendedor = '';
+
+function normKey(n){
+  return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]/g,'_').toUpperCase();
+}
+const fmtM = n => '$'+Math.round(n).toLocaleString('es-MX');
+const fmtM2 = n => '$'+(+n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+function pct(t,c){ return t>0 ? Math.min(100,(c/t)*100) : 0; }
+function pColor(p){ return p>=60?'#0d7a4e':p>=25?'#d97706':'#dc2626'; }
+function fCls(p){ return p>=60?'fok':p>=25?'fwr':'fbd'; }
+function esc(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
+
+/* ---------- Tabs ---------- */
+function irTabAdmin(cual){
+  ['seg','recon','recibos'].forEach(t=>{
+    document.getElementById('panel'+(t==='seg'?'Seg':t==='recon'?'Recon':'Recibos')).classList.toggle('act', t===cual);
+    document.getElementById('tabBtn'+(t==='seg'?'Seg':t==='recon'?'Recon':'Recibos')).classList.toggle('act', t===cual);
+  });
+}
+
+/* ---------- Ordenar genérico ---------- */
+function comparar(a, b, col, dir){
+  const av = a[col], bv = b[col];
+  if (typeof av === 'string') return dir * av.localeCompare(bv);
+  return dir * ((av||0) - (bv||0));
+}
+
+db.ref('.info/connected').on('value', s=>{
+  const ok = s.val() === true;
+  document.getElementById('cdot').className = 'cdot'+(ok?'':' off');
+  document.getElementById('clbl').textContent = ok ? '● En vivo' : '○ Sin conexión';
+});
+
+db.ref('cobros').on('value', snap=>{
+  cobrosDB = snap.val() || {};
+  renderTabla();
+});
+db.ref('recibos').on('value', snap=>{
+  recibosDB = snap.val() || {};
+  renderRecibos();
+  renderReconciliacion();
+});
+db.ref('depositos').on('value', snap=>{
+  depositosDB = snap.val() || {};
+  renderReconciliacion();
+});
+db.ref('entregasOficina').on('value', snap=>{
+  entregasDB = snap.val() || {};
+  renderReconciliacion();
+  actualizarAlertaOficina();
+});
+
+function sumCobrado(key){
+  const c = cobrosDB[key] || {};
+  return DAYS.reduce((s,d)=> s + (+c[d]||0), 0);
+}
+
+/* ---------- Alerta grande: dinero sin entregar en oficina ---------- */
+function actualizarAlertaOficina(){
+  const pendientes = Object.values(entregasDB).filter(e => e.estado === 'pendiente');
+  const total = pendientes.reduce((s,e)=> s + (+e.totalCobrado||0), 0);
+  const cont = document.getElementById('alertaOficina');
+  if (total > 0.5){
+    cont.classList.add('show');
+    document.getElementById('alertaMonto').textContent = fmtM2(total);
+    document.getElementById('alertaSub').textContent =
+      pendientes.length + (pendientes.length===1?' entrega declarada, todavía sin confirmar con PIN en oficina':' entregas declaradas, todavía sin confirmar con PIN en oficina');
+  } else {
+    cont.classList.remove('show');
+  }
+}
+
+/* ---------- Tab Seguimiento ---------- */
+function ordSeg(col){
+  if (segSort.col === col) segSort.dir *= -1; else { segSort.col = col; segSort.dir = 1; }
+  renderTabla();
+}
+function renderTabla(){
+  const tbody = document.getElementById('tb');
+  let tT=0, tC=0;
+  let filas = VD.map(v=>{
+    const key = normKey(v.n);
+    const cob = sumCobrado(key);
+    const fal = Math.max(0, v.t - cob);
+    const p = pct(v.t, cob);
+    tT += v.t; tC += cob;
+    return { n: v.n, t: v.t, cob, fal, p };
+  });
+
+  if (segSort.col){
+    filas = filas.slice().sort((a,b)=> comparar(a,b,segSort.col,segSort.dir));
+  }
+
+  tbody.innerHTML = filas.map(f=>`<tr>
+      <td class="vname">${f.n}</td>
+      <td class="ttot">${fmtM(f.t)}</td>
+      <td class="tcob">${f.cob>0?fmtM(f.cob):'—'}</td>
+      <td><div class="prw"><div class="prb"><div class="prf" style="width:${Math.round(f.p)}%;background:${pColor(f.p)}"></div></div><span class="prp">${f.p.toFixed(1)}%</span></div></td>
+      <td class="tfal ${fCls(f.p)}">${fmtM(f.fal)}</td>
+    </tr>`).join('');
+
+  const tF = Math.max(0, tT-tC);
+  document.getElementById('cT').textContent = fmtM(tT);
+  document.getElementById('cV').textContent = VD.length+' vendedores piloto';
+  document.getElementById('cC').textContent = tC>0?fmtM(tC):'$0';
+  document.getElementById('cCP').textContent = (tT>0?((tC/tT)*100).toFixed(1):'0.0')+'% del total';
+  document.getElementById('cF').textContent = fmtM(tF);
+  document.getElementById('cFP').textContent = (tT>0?((tF/tT)*100).toFixed(1):'0.0')+'% pendiente';
+}
+
+/* ---------- Tab Control de Recibos ---------- */
+function ordRecibos(col){
+  if (recibosSort.col === col) recibosSort.dir *= -1; else { recibosSort.col = col; recibosSort.dir = 1; }
+  renderRecibos();
+}
+function renderRecibos(){
+  const items = Object.entries(recibosDB).map(([id,v])=>({...v,id}));
+  const cont = document.getElementById('recibosBody');
+  const atrasados48 = items.filter(r => (r.estado==='pendiente'||r.estado==='en_transito_oficina') && (Date.now()-r.ts) > 48*3600*1000).length;
+  document.getElementById('cA').textContent = atrasados48;
+
+  // Aplicar filtros de periodo y vendedor
+  const itemsFiltrados = items.filter(r =>
+    pasaFiltroPeriodo(r.ts) && (!filtroVendedor || r.vendor === filtroVendedor)
+  );
+
+  // Resumen por vendedor: clientes distintos cobrados + monto, dentro del periodo filtrado
+  const resumenCont = document.getElementById('resumenVendedoresWrap');
+  const porVendedorResumen = {};
+  itemsFiltrados.forEach(r=>{
+    if (!porVendedorResumen[r.vendor]) porVendedorResumen[r.vendor] = { clientes: new Set(), monto: 0 };
+    porVendedorResumen[r.vendor].clientes.add(r.cliente);
+    porVendedorResumen[r.vendor].monto += r.monto;
+  });
+  const nombresResumen = Object.keys(porVendedorResumen).sort();
+  if (!nombresResumen.length){
+    resumenCont.innerHTML = '<div class="remp">Sin cobros en este periodo.</div>';
+  } else {
+    resumenCont.innerHTML = '<div class="resumenVend">' + nombresResumen.map(n=>{
+      const d = porVendedorResumen[n];
+      return `<div class="resumenCard">
+        <div class="rvNombre">${n}</div>
+        <div class="rvRow">
+          <span class="rvClientes">${d.clientes.size}</span>
+          <span class="rvClientesLbl">cliente${d.clientes.size===1?'':'s'} cobrado${d.clientes.size===1?'':'s'}</span>
+        </div>
+        <div class="rvMonto">${fmtM2(d.monto)}</div>
+      </div>`;
+    }).join('') + '</div>';
+  }
+
+  const filas = itemsFiltrados.map(r=>{
+    const horas = (Date.now()-r.ts)/3600000;
+    const sinConfirmar = r.estado==='pendiente' || r.estado==='en_transito_oficina';
+    const atrasado = sinConfirmar && horas>48;
+    let estadoTxt;
+    if (r.estado === 'confirmado') estadoTxt = r.rutaFinal==='oficina' ? 'En oficina' : 'Depositado';
+    else if (r.estado === 'en_transito_oficina') estadoTxt = 'Camino a oficina';
+    else if (atrasado) estadoTxt = 'Sin confirmar >48h';
+    else estadoTxt = 'Pendiente';
+    return { ...r, atrasado, estadoTxt };
+  });
+
+  filas.sort((a,b)=> recibosSort.col ? comparar(a,b,recibosSort.col,recibosSort.dir) : b.ts - a.ts);
+  recibosRowsCache = filas;
+
+  if (!filas.length){ cont.innerHTML = '<tr><td colspan="6" class="remp">Sin recibos en este periodo.</td></tr>'; return; }
+  cont.innerHTML = filas.slice(0,200).map(r=>{
+    let pill;
+    if (r.estado === 'confirmado') pill = `<span class="rpill dep">${r.estadoTxt}</span>`;
+    else if (r.estado === 'en_transito_oficina') pill = `<span class="rpill pend">${r.estadoTxt}</span>`;
+    else if (r.atrasado) pill = `<span class="rpill atr">${r.estadoTxt}</span>`;
+    else pill = `<span class="rpill pend">${r.estadoTxt}</span>`;
+    const necesitaEnvio = r.tipo === 'Efectivo';
+    const envioTxt = !necesitaEnvio ? '' :
+      (r.compartido ? ' <span title="Recibo compartido por WhatsApp">📤</span>' : ' <span title="Todavía no comparte el recibo" style="color:var(--red);font-weight:700;">✕ sin enviar</span>');
+    return `<tr class="${r.atrasado?'atrasado':''}">
+      <td style="font-weight:700;">${r.vendor}</td>
+      <td>${r.cliente}</td>
+      <td class="tn rmonto">${fmtM2(r.monto)}</td>
+      <td class="rfolio">${r.folio}</td>
+      <td>${r.fecha}</td>
+      <td>${pill}${envioTxt}</td>
+    </tr>`;
+  }).join('');
+}
+function exportarRecibos(){
+  const cab = ['Vendedor','Cliente','Monto','Tipo','Folio','Generado','Estado','Compartido WhatsApp'].join(',');
+  const filas = recibosRowsCache.map(r => [
+    esc(r.vendor), esc(r.cliente), (+r.monto).toFixed(2), esc(r.tipo||''),
+    esc(r.folio), esc(r.fecha), esc(r.estadoTxt), r.tipo==='Efectivo' ? (r.compartido?'Sí':'No') : 'N/A'
+  ].join(','));
+  const csv = '\uFEFF' + [cab, ...filas].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'AGROSIN_PILOTO_recibos_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+/* ---------- Tab Reconciliación ---------- */
+function vacio(){ return { cobrado:0, pendiente:0, depositado:0, entregado:0, diferencia:0 }; }
+
+function ordRecon(col){
+  if (reconSort.col === col) reconSort.dir *= -1; else { reconSort.col = col; reconSort.dir = 1; }
+  renderReconciliacion();
+}
+
+function renderReconciliacion(){
+  const cont = document.getElementById('reconBody');
+  const porVendedor = {};
+  VD.forEach(v => { porVendedor[v.n] = vacio(); });
+
+  Object.values(recibosDB).forEach(r=>{
+    if (!porVendedor[r.vendor]) porVendedor[r.vendor] = vacio();
+    porVendedor[r.vendor].cobrado += r.monto;
+    if (r.estado === 'pendiente' || r.estado === 'en_transito_oficina') {
+      porVendedor[r.vendor].pendiente += r.monto;
+    } else if (r.tipo === 'Transferencia') {
+      porVendedor[r.vendor].depositado += r.monto;
+    }
+  });
+  Object.values(depositosDB).forEach(d=>{
+    if (!porVendedor[d.vendor]) porVendedor[d.vendor] = vacio();
+    porVendedor[d.vendor].depositado += d.montoReal;
+    porVendedor[d.vendor].diferencia += (d.diferencia || 0);
+  });
+  Object.values(entregasDB).forEach(e=>{
+    if (e.estado !== 'confirmado') return;
+    if (!porVendedor[e.vendor]) porVendedor[e.vendor] = vacio();
+    porVendedor[e.vendor].entregado += e.totalCobrado;
+    if (e.tipo === 'faltante_redondeo') {
+      porVendedor[e.vendor].diferencia += e.totalCobrado;
+    }
+  });
+
+  const nombres = Object.keys(porVendedor).filter(n => porVendedor[n].cobrado > 0);
+
+  let filas = nombres.map(n=>{
+    const d = porVendedor[n];
+    let estadoTxt, atrasado = false;
+    if (d.pendiente > 0.5) { estadoTxt = 'Sin confirmar: ' + fmtM2(d.pendiente); atrasado = true; }
+    else if (Math.abs(d.diferencia) > 0.5) { estadoTxt = 'Ajuste/redondeo: ' + fmtM2(d.diferencia); }
+    else { estadoTxt = 'Cuadra'; }
+    return { vendor: n, cobrado: d.cobrado, depositado: d.depositado, entregado: d.entregado, diferencia: d.diferencia, estadoTxt, atrasado };
+  });
+
+  if (reconSort.col){
+    filas = filas.slice().sort((a,b)=> comparar(a,b,reconSort.col,reconSort.dir));
+  }
+  reconRowsCache = filas;
+
+  if (!filas.length){ cont.innerHTML = '<tr><td colspan="6" class="remp">Sin datos todavía.</td></tr>'; return; }
+
+  cont.innerHTML = filas.map(f=>{
+    const pillCls = f.atrasado ? 'atr' : (f.estadoTxt==='Cuadra' ? 'dep' : 'pend');
+    const pillTxt = f.estadoTxt === 'Cuadra' ? 'Cuadra ✓' : f.estadoTxt;
+    return `<tr class="${f.atrasado?'atrasado':''}">
+      <td style="font-weight:700;">${f.vendor}</td>
+      <td class="tn rmonto">${fmtM2(f.cobrado)}</td>
+      <td class="tn rmonto">${f.depositado>0?fmtM2(f.depositado):'—'}</td>
+      <td class="tn rmonto">${f.entregado>0?fmtM2(f.entregado):'—'}</td>
+      <td class="tn" style="font-weight:700;color:${Math.abs(f.diferencia)>0.5?'#92600a':'var(--ink3)'};">${fmtM2(f.diferencia)}</td>
+      <td><span class="rpill ${pillCls}">${pillTxt}</span></td>
+    </tr>`;
+  }).join('');
+
+  renderBarraTotales();
+}
+
+/* ---------- Barra de totales fija (Reconciliación) ----------
+   Cálculo INDEPENDIENTE del de las filas por vendedor, para garantizar
+   siempre esta identidad exacta:
+     Cobrado - Depositado = Entregado + Ajuste + Sin confirmar
+   "Ajuste" es el residuo que hace que la cuenta cierre — no se calcula
+   aparte, se resuelve solito para que nunca quede dinero sin explicar. */
+function renderBarraTotales(){
+  let totalCobrado = 0, totalDepositado = 0, totalEntregado = 0, totalSinConfirmar = 0;
+
+  Object.values(recibosDB).forEach(r=>{
+    totalCobrado += r.monto;
+    if (r.estado === 'pendiente' || r.estado === 'en_transito_oficina') {
+      totalSinConfirmar += r.monto;
+    } else if (r.tipo === 'Transferencia') {
+      totalDepositado += r.monto; // ya está en el banco desde que se registró
+    }
+  });
+  Object.values(depositosDB).forEach(d=>{
+    totalDepositado += d.montoReal;
+  });
+  Object.values(entregasDB).forEach(e=>{
+    if (e.estado === 'confirmado') totalEntregado += e.totalCobrado;
+    else totalSinConfirmar += e.totalCobrado; // declarado, todavía sin PIN
+  });
+
+  const brecha = totalCobrado - totalDepositado;
+  const ajuste = brecha - totalEntregado - totalSinConfirmar;
+
+  document.getElementById('btCobrado').textContent = fmtM2(totalCobrado);
+  document.getElementById('btDepositado').textContent = fmtM2(totalDepositado);
+  document.getElementById('btEntregado').textContent = fmtM2(totalEntregado);
+  document.getElementById('btSinConfirmar').textContent = fmtM2(totalSinConfirmar);
+
+  const elAjuste = document.getElementById('btAjuste');
+  elAjuste.className = 'btVal';
+  if (ajuste > 0.5){
+    elAjuste.textContent = fmtM2(ajuste) + ' faltante';
+    elAjuste.classList.add('btRojo');
+  } else if (ajuste < -0.5){
+    elAjuste.textContent = fmtM2(Math.abs(ajuste)) + ' sobrante';
+    elAjuste.classList.add('btAzulClaro');
+  } else {
+    elAjuste.textContent = '$0.00';
+  }
+}
+function exportarRecon(){
+  const cab = ['Vendedor','Cobrado (recibos)','Depositado (banco)','Entregado (oficina)','Diferencia sin explicar','Estado'].join(',');
+  const filas = reconRowsCache.map(f => [
+    esc(f.vendor), f.cobrado.toFixed(2), f.depositado.toFixed(2), f.entregado.toFixed(2), f.diferencia.toFixed(2), esc(f.estadoTxt)
+  ].join(','));
+  const csv = '\uFEFF' + [cab, ...filas].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'AGROSIN_PILOTO_reconciliacion_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+poblarFiltroVendedor();
+</script>
+</body>
+</html>
