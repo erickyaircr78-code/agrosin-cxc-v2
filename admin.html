@@ -74,6 +74,13 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .tbl-o{background:var(--sur);border:1px solid var(--brd);border-radius:8px;box-shadow:var(--shd);overflow:hidden;}
 tfoot td{padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;background:#eceff4;border-top:2px solid var(--brd2);}
 tfoot td.ftl{font-family:'IBM Plex Sans',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);}
+.hd{background:#1a2c4e!important;text-align:center!important;}
+.hm{background:#0d3326!important;}
+.zbadge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:700;margin-left:4px;}
+.zc{background:#dbeafe;color:#1e40af;}.zm{background:#dcfce7;color:#166534;}.zp{background:#fef3c7;color:#92400e;}
+.srch{padding:5px 10px;border:1px solid var(--brd2);border-radius:4px;font-size:11px;font-family:'IBM Plex Sans',sans-serif;outline:none;width:180px;}
+.srch:focus{border-color:var(--acc);}
+.tlbr{display:flex;align-items:center;justify-content:flex-end;margin-bottom:10px;}
 .tbl-s{overflow-x:auto;}
 table{width:100%;border-collapse:collapse;min-width:760px;}
 thead th{background:var(--ink);color:rgba(255,255,255,.8);font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1px;padding:9px 10px;text-align:left;font-weight:500;white-space:nowrap;border-right:1px solid rgba(255,255,255,.07);}
@@ -163,13 +170,23 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   </div>
 
   <div class="panelAdmin act" id="panelSeg">
+    <div class="tlbr">
+      <input class="srch" placeholder="Buscar vendedor…" oninput="setSegBusca(this.value)">
+    </div>
     <div class="tbl-o">
       <div class="tbl-s">
         <table>
           <thead>
             <tr>
               <th class="sortable" onclick="ordSeg('n')">Vendedor ↕</th>
+              <th class="sortable" onclick="ordSeg('z')">Zona ↕</th>
               <th class="tn sortable" onclick="ordSeg('t')">Total Cartera ↕</th>
+              <th class="hd sortable" onclick="ordSeg('lun')">Lunes ↕</th>
+              <th class="hd sortable" onclick="ordSeg('mar')">Martes ↕</th>
+              <th class="hd sortable" onclick="ordSeg('mie')">Miércoles ↕</th>
+              <th class="hd sortable" onclick="ordSeg('jue')">Jueves ↕</th>
+              <th class="hd sortable" onclick="ordSeg('vie')">Viernes ↕</th>
+              <th class="hd sortable" onclick="ordSeg('sab')">Sábado ↕</th>
               <th class="hm tn sortable" onclick="ordSeg('cob')">Cobrado (confirmado) ↕</th>
               <th class="hm sortable" onclick="ordSeg('p')">Avance ↕</th>
               <th class="hm tn sortable" onclick="ordSeg('fal')">Falta ↕</th>
@@ -621,16 +638,25 @@ function ordSeg(col){
   if (segSort.col === col) segSort.dir *= -1; else { segSort.col = col; segSort.dir = 1; }
   renderTabla();
 }
+var zbadge = {CDMX:'<span class="zbadge zc">CDMX</span>', MORELOS:'<span class="zbadge zm">MORELOS</span>', PUEBLA:'<span class="zbadge zp">PUEBLA</span>'};
+var segBusca = '';
+function setSegBusca(v){ segBusca = v; renderTabla(); }
 function renderTabla(){
   const tbody = document.getElementById('tb');
-  let tT=0, tC=0;
-  let filas = VD.filter(v=> zonaFiltro==='all' || v.z===zonaFiltro).map(v=>{
+  let tT=0, tC=0, tD={lun:0,mar:0,mie:0,jue:0,vie:0,sab:0};
+  let filas = VD.filter(v=> zonaFiltro==='all' || v.z===zonaFiltro)
+                .filter(v=> !segBusca || v.n.toLowerCase().includes(segBusca.toLowerCase()))
+                .map(v=>{
     const key = normKey(v.n);
+    const c = cobrosDB[key] || {};
     const cob = sumCobrado(key);
     const fal = Math.max(0, v.t - cob);
     const p = pct(v.t, cob);
     tT += v.t; tC += cob;
-    return { n: v.n, t: v.t, cob, fal, p };
+    DAYS.forEach(d=> tD[d] += (+c[d]||0));
+    const fila = { n: v.n, z: v.z, t: v.t, c, cob, fal, p };
+    DAYS.forEach(d=> fila[d] = +c[d]||0);
+    return fila;
   });
 
   if (segSort.col){
@@ -639,7 +665,9 @@ function renderTabla(){
 
   tbody.innerHTML = filas.map(f=>`<tr>
       <td class="vname">${f.n}</td>
+      <td>${zbadge[f.z]||f.z}</td>
       <td class="ttot">${fmtM(f.t)}</td>
+      ${DAYS.map(d=>`<td class="tn" style="text-align:center">${f.c[d]>0?fmtM(f.c[d]):'—'}</td>`).join('')}
       <td class="tcob">${f.cob>0?fmtM(f.cob):'—'}</td>
       <td><div class="prw"><div class="prb"><div class="prf" style="width:${Math.round(f.p)}%;background:${pColor(f.p)}"></div></div><span class="prp">${f.p.toFixed(1)}%</span></div></td>
       <td class="tfal ${fCls(f.p)}">${fmtM(f.fal)}</td>
@@ -647,8 +675,9 @@ function renderTabla(){
 
   const tF = Math.max(0, tT-tC);
   document.getElementById('tf').innerHTML = '<tr>'+
-    '<td class="ftl">TOTAL</td>'+
+    '<td class="ftl">TOTAL</td><td></td>'+
     '<td class="tn" style="color:var(--acc)">'+fmtM(tT)+'</td>'+
+    DAYS.map(d=>'<td class="tn" style="text-align:center">'+(tD[d]>0?fmtM(tD[d]):'—')+'</td>').join('')+
     '<td class="tn" style="color:var(--grn)">'+(tC>0?fmtM(tC):'—')+'</td>'+
     '<td></td>'+
     '<td class="tn" style="color:var(--red)">'+fmtM(tF)+'</td>'+
