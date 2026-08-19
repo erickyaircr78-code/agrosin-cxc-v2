@@ -19,6 +19,25 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .zona-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink3);margin-bottom:3px;}
 .zona-val{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--acc);}
 .zona-sub{font-size:10px;color:var(--ink3);margin-top:1px;}
+.bpnl{background:var(--sur);border:1px solid var(--brd);border-radius:8px;box-shadow:var(--shd);margin-top:16px;overflow:hidden;}
+.bhdr{background:linear-gradient(135deg,#1a56db 0%,#1e40af 100%);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;border-bottom:2px solid #3b82f6;}
+.bttl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#ffffff;}
+.btabs{display:flex;border-bottom:1px solid var(--brd);}
+.btab{padding:9px 18px;font-size:11px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;color:var(--ink3);transition:all .15s;}
+.btab.act{color:var(--acc);border-bottom-color:var(--acc);}
+.bkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px 0;}
+.bkpi{background:var(--str);border-radius:6px;padding:10px 12px;}
+.btbl{width:100%;border-collapse:collapse;font-size:11px;}
+.btbl th{background:var(--ink);color:rgba(255,255,255,.75);padding:7px 10px;text-align:left;font-size:9px;font-weight:600;font-family:'IBM Plex Mono',monospace;letter-spacing:.5px;}
+.btbl td{padding:7px 10px;border-bottom:1px solid var(--brd);}
+.bbar-w{display:flex;align-items:center;gap:5px;}
+.bbar-bg{flex:1;height:4px;background:var(--brd);border-radius:4px;overflow:hidden;min-width:36px;}
+.bbar-fill{height:100%;border-radius:4px;}
+.bpct{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink3);min-width:28px;text-align:right;}
+.bbadge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;font-family:'IBM Plex Mono',monospace;}
+.bb-in{background:#dbeafe;color:#1e40af;}.bb-az{background:#fef3c7;color:#92400e;}.bb-bn{background:#dcfce7;color:#166534;}.bb-bv{background:#ede9fe;color:#4c1d95;}.bb-sc{background:#fce7f3;color:#9d174d;}.bb-bm{background:#fff7ed;color:#9a3412;}.bb-sa{background:#f0fdf4;color:#14532d;}.bb-br{background:#fef2f2;color:#991b1b;}.bb-ot{background:var(--str);color:var(--ink3);}
+.bpanel{padding:14px 18px 16px;display:none;}
+.bpanel.show{display:block;}
 .tb{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3);}
 .tb-l{display:flex;align-items:center;gap:14px;}
 .brand{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3px;}
@@ -156,6 +175,22 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
           </thead>
           <tbody id="tb"></tbody>
         </table>
+      </div>
+    </div>
+    <div class="bpnl">
+      <div class="bhdr" onclick="toggleBpnl(this)">
+        <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:20px;">🏦</span><span class="bttl">Resumen por Banco (depósitos confirmados)</span><span id="bbadge-count" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:2px 10px;font-size:10px;color:#fff;font-family:'IBM Plex Mono',monospace;font-weight:700;">—</span><span style="font-size:10px;color:rgba(255,255,255,.6);">👆 clic para expandir</span></div>
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div style="text-align:right;"><div style="font-size:9px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;">Hoy</div><div id="bttl-hoy" style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:#86efac;">—</div></div>
+          <div style="width:1px;height:28px;background:rgba(255,255,255,.2);"></div>
+          <div style="text-align:right;"><div style="font-size:9px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;">Semana</div><div id="bttl-sem" style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:#fff;">—</div></div>
+          <div style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:4px 10px;display:flex;align-items:center;gap:5px;"><span id="bchevron" style="font-size:13px;color:#fff;">▼</span><span style="font-size:10px;color:rgba(255,255,255,.8);font-weight:600;">VER</span></div>
+        </div>
+      </div>
+      <div id="bpnl-body" style="display:none;">
+        <div class="btabs"><div class="btab act" onclick="setBTab('bancos',this)">Por banco</div><div class="btab" onclick="setBTab('vendedores',this)">Por vendedor</div></div>
+        <div class="bkpis" id="bkpis"></div>
+        <div style="padding:14px 18px 16px;"><div id="bpanel-bancos" class="bpanel show"></div><div id="bpanel-vendedores" class="bpanel"></div></div>
       </div>
     </div>
   </div>
@@ -433,6 +468,7 @@ db.ref('recibos').on('value', snap=>{
 db.ref('depositos').on('value', snap=>{
   depositosDB = snap.val() || {};
   renderReconciliacion();
+  if (document.getElementById('bpnl-body') && document.getElementById('bpnl-body').style.display !== 'none') renderBancos();
 });
 db.ref('entregasOficina').on('value', snap=>{
   entregasDB = snap.val() || {};
@@ -470,6 +506,7 @@ function setZona(z, el){
   document.querySelectorAll('.zona-card').forEach(x=>x.classList.remove('act'));
   el.classList.add('act');
   renderTabla();
+  if (document.getElementById('bpnl-body').style.display !== 'none') renderBancos();
 }
 function renderZonas(){
   const allList = VD.map(v=>({ ...v, cob: sumCobrado(normKey(v.n)) }));
@@ -491,6 +528,91 @@ function setWk(){
   const n = new Date(), s = new Date(n.getFullYear(),0,1);
   const w = Math.ceil(((n-s)/864e5 + s.getDay()+1)/7);
   document.getElementById('wk').textContent = 'Sem '+w+' · '+n.getFullYear();
+}
+
+/* ---------- Resumen por Banco (basado en depositos confirmados) ---------- */
+function toggleBpnl(el){
+  const body = document.getElementById('bpnl-body');
+  const chev = document.getElementById('bchevron');
+  if (body.style.display === 'none'){ body.style.display='block'; chev.textContent='▼'; renderBancos(); }
+  else { body.style.display='none'; chev.textContent='▶'; }
+}
+function setBTab(tab, el){
+  document.querySelectorAll('.btab').forEach(x=>x.classList.remove('act'));
+  el.classList.add('act');
+  document.getElementById('bpanel-bancos').className = 'bpanel'+(tab==='bancos'?' show':'');
+  document.getElementById('bpanel-vendedores').className = 'bpanel'+(tab==='vendedores'?' show':'');
+}
+function bancoBadgeClass(b){
+  const m = {'INBURSA':'bb-in','AZTECA':'bb-az','BANORTE':'bb-bn','BBVA-9':'bb-bv','BBVA-1':'bb-bv','SCOTIABANK':'bb-sc','BANAMEX':'bb-bm','SANTANDER':'bb-sa','BANBAJIO':'bb-bn','BANREGIO':'bb-br'};
+  return m[b] || 'bb-ot';
+}
+function esInicioDeHoy(ts){
+  const d = new Date(ts), h = new Date();
+  return d.getFullYear()===h.getFullYear() && d.getMonth()===h.getMonth() && d.getDate()===h.getDate();
+}
+function renderBancos(){
+  const depsAll = Object.values(depositosDB);
+  const vz = zonaFiltro==='all' ? null : new Set(VD.filter(v=>v.z===zonaFiltro).map(v=>normKey(v.n)));
+  const deps = depsAll.filter(d => !vz || vz.has(normKey(d.vendor||'')));
+  document.getElementById('bbadge-count').textContent = deps.length + ' depósitos';
+  if (!deps.length){
+    document.getElementById('bpanel-bancos').innerHTML = '<div class="remp">Sin depósitos confirmados para esta zona.</div>';
+    document.getElementById('bpanel-vendedores').innerHTML = '<div class="remp">Sin depósitos confirmados para esta zona.</div>';
+    document.getElementById('bttl-hoy').textContent = '$0';
+    document.getElementById('bttl-sem').textContent = '$0';
+    document.getElementById('bkpis').innerHTML = '';
+    return;
+  }
+  const bancos = {};
+  deps.forEach(d=>{
+    const b = (d.banco||'Sin banco').trim();
+    const m = +d.montoReal||0;
+    const hoy = esInicioDeHoy(d.ts);
+    if (!bancos[b]) bancos[b] = { sem:0, hoy:0, txSem:0, txHoy:0 };
+    bancos[b].sem += m; bancos[b].txSem++;
+    if (hoy){ bancos[b].hoy += m; bancos[b].txHoy++; }
+  });
+  const arrB = Object.keys(bancos).map(b=>({ b, ...bancos[b] })).sort((a,b)=>b.sem-a.sem);
+  const totSem = arrB.reduce((s,x)=>s+x.sem,0);
+  const totHoy = arrB.reduce((s,x)=>s+x.hoy,0);
+  const totTx = arrB.reduce((s,x)=>s+x.txSem,0);
+  document.getElementById('bttl-hoy').textContent = fmtM(totHoy);
+  document.getElementById('bttl-sem').textContent = fmtM(totSem);
+  document.getElementById('bkpis').innerHTML =
+    '<div class="bkpi"><div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-bottom:3px;">Total hoy</div><div style="font-family:\'IBM Plex Mono\',monospace;font-size:16px;font-weight:700;color:var(--grn);">'+fmtM(totHoy)+'</div><div style="font-size:10px;color:var(--ink3);margin-top:1px;">'+arrB.filter(x=>x.txHoy>0).length+' bancos activos hoy</div></div>'+
+    '<div class="bkpi"><div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-bottom:3px;">Acumulado semana</div><div style="font-family:\'IBM Plex Mono\',monospace;font-size:16px;font-weight:700;color:var(--acc);">'+fmtM(totSem)+'</div><div style="font-size:10px;color:var(--ink3);margin-top:1px;">'+totTx+' depósitos totales</div></div>'+
+    '<div class="bkpi"><div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-bottom:3px;">Banco líder</div><div style="font-family:\'IBM Plex Mono\',monospace;font-size:16px;font-weight:700;">'+(arrB[0]?arrB[0].b:'—')+'</div><div style="font-size:10px;color:var(--ink3);margin-top:1px;">'+fmtM(arrB[0]?arrB[0].sem:0)+' en la semana</div></div>';
+  const maxSem = arrB[0] ? arrB[0].sem : 1;
+  document.getElementById('bpanel-bancos').innerHTML = '<table class="btbl"><thead><tr><th>Banco</th><th class="tn">Total hoy</th><th class="tn">Dep. hoy</th><th class="tn">Acumulado semana</th><th class="tn">Dep. semana</th><th>Participación</th></tr></thead><tbody>'+
+    arrB.map(x=>{
+      const p = totSem>0 ? Math.round((x.sem/totSem)*100) : 0;
+      const bc = x.sem/maxSem>=0.5 ? '#0d7a4e' : x.sem/maxSem>=0.2 ? '#1a56db' : '#8a97a8';
+      return '<tr><td><span class="bbadge '+bancoBadgeClass(x.b)+'">'+x.b+'</span></td><td class="tn" style="color:var(--grn)">'+(x.hoy>0?fmtM(x.hoy):'—')+'</td><td class="tn">'+(x.txHoy||'—')+'</td><td class="tn" style="color:var(--acc)">'+fmtM(x.sem)+'</td><td class="tn">'+x.txSem+'</td><td><div class="bbar-w"><div class="bbar-bg"><div class="bbar-fill" style="width:'+p+'%;background:'+bc+'"></div></div><span class="bpct">'+p+'%</span></div></td></tr>';
+    }).join('') + '</tbody></table>';
+  const vendedores = {};
+  deps.forEach(d=>{
+    const v = (d.vendor||'').trim();
+    const b = (d.banco||'Sin banco').trim();
+    const m = +d.montoReal||0;
+    const hoy = esInicioDeHoy(d.ts);
+    if (!vendedores[v]) vendedores[v] = { bancos:{}, totSem:0, totHoy:0, txSem:0, txHoy:0 };
+    if (!vendedores[v].bancos[b]) vendedores[v].bancos[b] = { sem:0 };
+    vendedores[v].bancos[b].sem += m;
+    vendedores[v].totSem += m; vendedores[v].txSem++;
+    if (hoy){ vendedores[v].totHoy += m; vendedores[v].txHoy++; }
+  });
+  const arrV = Object.keys(vendedores).map(v=>{
+    const d = vendedores[v];
+    const ba = Object.keys(d.bancos).sort((a,b)=>d.bancos[b].sem-d.bancos[a].sem);
+    return { v, principal: ba[0]||'—', bancos: ba, d };
+  }).sort((a,b)=>b.d.totSem-a.d.totSem);
+  document.getElementById('bpanel-vendedores').innerHTML = '<table class="btbl"><thead><tr><th>Vendedor</th><th>Banco principal</th><th>Bancos usados</th><th class="tn">Total hoy</th><th class="tn">Acumulado semana</th><th class="tn">Depósitos</th></tr></thead><tbody>'+
+    arrV.map(x=>{
+      let bh = x.bancos.slice(0,4).map(b=>'<span class="bbadge '+bancoBadgeClass(b)+'" style="margin-right:2px;">'+b+'</span>').join('');
+      if (x.bancos.length>4) bh += '<span class="bbadge bb-ot">+'+(x.bancos.length-4)+'</span>';
+      return '<tr><td style="font-weight:600">'+x.v+'</td><td><span class="bbadge '+bancoBadgeClass(x.principal)+'">'+x.principal+'</span></td><td>'+bh+'</td><td class="tn" style="color:var(--grn)">'+(x.d.totHoy>0?fmtM(x.d.totHoy):'—')+'</td><td class="tn" style="color:var(--acc)">'+fmtM(x.d.totSem)+'</td><td class="tn">'+x.d.txSem+'</td></tr>';
+    }).join('') + '</tbody></table>';
 }
 function ordSeg(col){
   if (segSort.col === col) segSort.dir *= -1; else { segSort.col = col; segSort.dir = 1; }
