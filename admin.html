@@ -72,6 +72,8 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .panelAdmin.act{display:block;}
 
 .tbl-o{background:var(--sur);border:1px solid var(--brd);border-radius:8px;box-shadow:var(--shd);overflow:hidden;}
+tfoot td{padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;background:#eceff4;border-top:2px solid var(--brd2);}
+tfoot td.ftl{font-family:'IBM Plex Sans',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);}
 .tbl-s{overflow-x:auto;}
 table{width:100%;border-collapse:collapse;min-width:760px;}
 thead th{background:var(--ink);color:rgba(255,255,255,.8);font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1px;padding:9px 10px;text-align:left;font-weight:500;white-space:nowrap;border-right:1px solid rgba(255,255,255,.07);}
@@ -174,6 +176,7 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
             </tr>
           </thead>
           <tbody id="tb"></tbody>
+          <tfoot id="tf"></tfoot>
         </table>
       </div>
     </div>
@@ -643,6 +646,13 @@ function renderTabla(){
     </tr>`).join('');
 
   const tF = Math.max(0, tT-tC);
+  document.getElementById('tf').innerHTML = '<tr>'+
+    '<td class="ftl">TOTAL</td>'+
+    '<td class="tn" style="color:var(--acc)">'+fmtM(tT)+'</td>'+
+    '<td class="tn" style="color:var(--grn)">'+(tC>0?fmtM(tC):'—')+'</td>'+
+    '<td></td>'+
+    '<td class="tn" style="color:var(--red)">'+fmtM(tF)+'</td>'+
+    '</tr>';
   document.getElementById('cT').textContent = fmtM(tT);
   document.getElementById('cV').textContent = filas.length+' vendedores'+(zonaFiltro!=='all'?' · '+zonaFiltro:' piloto');
   document.getElementById('cC').textContent = tC>0?fmtM(tC):'$0';
