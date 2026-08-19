@@ -11,7 +11,14 @@
 :root{--bg:#f0f2f5;--sur:#fff;--str:#f4f6f9;--brd:#dde1e9;--brd2:#c5cad4;--ink:#0f1923;--ink2:#4a5568;--ink3:#8a97a8;--acc:#1a56db;--grn:#0d7a4e;--red:#b91c1c;--red2:#fee2e2;--org:#c2410c;--shd:0 1px 4px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05);}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:13px;min-height:100vh;}
-.piloto-banner{background:#fbbf24;color:#78350f;text-align:center;font-size:11px;font-weight:800;padding:5px 8px;letter-spacing:.3px;}
+.wk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.6);}
+.zona-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:10px 22px 0;}
+.zona-card{background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:10px 14px;box-shadow:var(--shd);cursor:pointer;transition:all .15s;}
+.zona-card:hover{border-color:var(--acc);}
+.zona-card.act{border-color:var(--acc);background:#eff6ff;}
+.zona-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink3);margin-bottom:3px;}
+.zona-val{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--acc);}
+.zona-sub{font-size:10px;color:var(--ink3);margin-top:1px;}
 .tb{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3);}
 .tb-l{display:flex;align-items:center;gap:14px;}
 .brand{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3px;}
@@ -102,7 +109,6 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
 </head>
 <body>
 
-<div class="piloto-banner">🧪 TABLERO PILOTO — separado de la producción, solo vendedores de prueba</div>
 <div class="tb">
   <div class="tb-l">
     <div class="brand">AGROSIN</div>
@@ -110,6 +116,7 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   </div>
   <div class="tb-r">
     <div class="cbx"><span class="cdot" id="cdot"></span><span id="clbl">Conectando…</span></div>
+    <div class="wk" id="wk">—</div>
   </div>
 </div>
 
@@ -118,6 +125,13 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   <div class="card"><div class="clbl">Total Cobrado</div><div class="cval cg" id="cC">—</div><div class="csub" id="cCP">—</div></div>
   <div class="card"><div class="clbl">Falta Cobrar</div><div class="cval cr" id="cF">—</div><div class="csub" id="cFP">—</div></div>
   <div class="card"><div class="clbl">Sin confirmar &gt;48h</div><div class="cval co" id="cA">—</div><div class="csub">recibos atrasados</div></div>
+</div>
+
+<div class="zona-cards">
+  <div class="zona-card act" onclick="setZona('all',this)" id="zall"><div class="zona-lbl">Todas las zonas</div><div class="zona-val" id="zall-v">—</div><div class="zona-sub" id="zall-s">—</div></div>
+  <div class="zona-card" onclick="setZona('CDMX',this)" id="zcdmx"><div class="zona-lbl">🏙 CDMX</div><div class="zona-val" id="zcdmx-v">—</div><div class="zona-sub" id="zcdmx-s">—</div></div>
+  <div class="zona-card" onclick="setZona('MORELOS',this)" id="zmorelos"><div class="zona-lbl">🌿 MORELOS</div><div class="zona-val" id="zmorelos-v">—</div><div class="zona-sub" id="zmorelos-s">—</div></div>
+  <div class="zona-card" onclick="setZona('PUEBLA',this)" id="zpuebla"><div class="zona-lbl">⛪ PUEBLA</div><div class="zona-val" id="zpuebla-v">—</div><div class="zona-sub" id="zpuebla-s">—</div></div>
 </div>
 
 <div class="main">
@@ -290,51 +304,51 @@ function confirmarBorradoPruebas(){
 
 /* ⚠️ Actualizar cada lunes con los saldos reales de estos vendedores */
 const VD = [
-  { n: "ISRAEL ODIN", t: 856887.45 },
-  { n: "EVA JOAQUIN", t: 442009.03 },
-  { n: "DANIEL M", t: 381480.56 },
-  { n: "RICARDO HDZ J", t: 374618.42 },
-  { n: "CASAUBON", t: 342198.89 },
-  { n: "EMILIO", t: 336433.46 },
-  { n: "EMMANUEL", t: 322498.63 },
-  { n: "CARLOS RONQUILLO", t: 307933.12 },
-  { n: "MANUEL TORRES", t: 277478.83 },
-  { n: "RICARDO BARRERA", t: 236419.56 },
-  { n: "RAYMUNDO LOPEZ", t: 187524.94 },
-  { n: "ALFREDO", t: 186635.35 },
-  { n: "ENRIQUE", t: 179581.66 },
-  { n: "ENRIQUE ACAP", t: 160434.93 },
-  { n: "MARTIN REYES", t: 158998.01 },
-  { n: "CUAUHTEMOC", t: 157012.85 },
-  { n: "ROSENDO", t: 153586.63 },
-  { n: "GERARDO HERNANDEZ", t: 138429.07 },
-  { n: "ABRAHAM", t: 136771.68 },
-  { n: "ISRAEL", t: 132054.32 },
-  { n: "JORGE", t: 127332.92 },
-  { n: "LUIS VENTURA", t: 123815.06 },
-  { n: "PATY GARCIA", t: 122281.83 },
-  { n: "ELVIRA", t: 120152.35 },
-  { n: "JOSE RAMOS", t: 120005.52 },
-  { n: "ROXANA", t: 97943.50 },
-  { n: "VICTOR HUGO", t: 93176.74 },
-  { n: "ALBERTO GARCIA", t: 91359.25 },
-  { n: "JOSE HERNANDEZ", t: 88323.61 },
-  { n: "ULISES", t: 84886.35 },
-  { n: "JUAN CARLOS", t: 83869.06 },
-  { n: "ROBERTO HDEZ", t: 83640.63 },
-  { n: "MARCO ANTONIO", t: 81245.36 },
-  { n: "JUAN OCAÑA", t: 78347.66 },
-  { n: "FERNANDO GOMEZ", t: 77934.67 },
-  { n: "RICARDO PEREZ", t: 69503.98 },
-  { n: "IRMA HDZ", t: 58211.56 },
-  { n: "OLGA", t: 56406.69 },
-  { n: "JOSUE", t: 52052.21 },
-  { n: "RICARDO FIGUEROA", t: 39779.42 },
-  { n: "DAVID VEGA", t: 31097.00 },
-  { n: "JOSE LABASTIDA", t: 25685.78 },
-  { n: "ANTONIO", t: 6278.99 },
-  { n: "FELIX", t: 1090.02 },
-  { n: "ESPERANZA", t: 590.00 }
+  { n: "ISRAEL ODIN", z: "CDMX", t: 856887.45 },
+  { n: "EVA JOAQUIN", z: "MORELOS", t: 442009.03 },
+  { n: "DANIEL M", z: "CDMX", t: 381480.56 },
+  { n: "RICARDO HDZ J", z: "PUEBLA", t: 374618.42 },
+  { n: "CASAUBON", z: "CDMX", t: 342198.89 },
+  { n: "EMILIO", z: "PUEBLA", t: 336433.46 },
+  { n: "EMMANUEL", z: "MORELOS", t: 322498.63 },
+  { n: "CARLOS RONQUILLO", z: "CDMX", t: 307933.12 },
+  { n: "MANUEL TORRES", z: "CDMX", t: 277478.83 },
+  { n: "RICARDO BARRERA", z: "CDMX", t: 236419.56 },
+  { n: "RAYMUNDO LOPEZ", z: "CDMX", t: 187524.94 },
+  { n: "ALFREDO", z: "CDMX", t: 186635.35 },
+  { n: "ENRIQUE", z: "MORELOS", t: 179581.66 },
+  { n: "ENRIQUE ACAP", z: "MORELOS", t: 160434.93 },
+  { n: "MARTIN REYES", z: "MORELOS", t: 158998.01 },
+  { n: "CUAUHTEMOC", z: "CDMX", t: 157012.85 },
+  { n: "ROSENDO", z: "PUEBLA", t: 153586.63 },
+  { n: "GERARDO HERNANDEZ", z: "CDMX", t: 138429.07 },
+  { n: "ABRAHAM", z: "CDMX", t: 136771.68 },
+  { n: "ISRAEL", z: "MORELOS", t: 132054.32 },
+  { n: "JORGE", z: "PUEBLA", t: 127332.92 },
+  { n: "LUIS VENTURA", z: "CDMX", t: 123815.06 },
+  { n: "PATY GARCIA", z: "CDMX", t: 122281.83 },
+  { n: "ELVIRA", z: "CDMX", t: 120152.35 },
+  { n: "JOSE RAMOS", z: "CDMX", t: 120005.52 },
+  { n: "ROXANA", z: "CDMX", t: 97943.50 },
+  { n: "VICTOR HUGO", z: "MORELOS", t: 93176.74 },
+  { n: "ALBERTO GARCIA", z: "PUEBLA", t: 91359.25 },
+  { n: "JOSE HERNANDEZ", z: "PUEBLA", t: 88323.61 },
+  { n: "ULISES", z: "MORELOS", t: 84886.35 },
+  { n: "JUAN CARLOS", z: "MORELOS", t: 83869.06 },
+  { n: "ROBERTO HDEZ", z: "MORELOS", t: 83640.63 },
+  { n: "MARCO ANTONIO", z: "PUEBLA", t: 81245.36 },
+  { n: "JUAN OCAÑA", z: "CDMX", t: 78347.66 },
+  { n: "FERNANDO GOMEZ", z: "CDMX", t: 77934.67 },
+  { n: "RICARDO PEREZ", z: "PUEBLA", t: 69503.98 },
+  { n: "IRMA HDZ", z: "MORELOS", t: 58211.56 },
+  { n: "OLGA", z: "CDMX", t: 56406.69 },
+  { n: "JOSUE", z: "MORELOS", t: 52052.21 },
+  { n: "RICARDO FIGUEROA", z: "MORELOS", t: 39779.42 },
+  { n: "DAVID VEGA", z: "MORELOS", t: 31097.00 },
+  { n: "JOSE LABASTIDA", z: "CDMX", t: 25685.78 },
+  { n: "ANTONIO", z: "CDMX", t: 6278.99 },
+  { n: "FELIX", z: "MORELOS", t: 1090.02 },
+  { n: "ESPERANZA", z: "CDMX", t: 590.00 }
 ];
 const DAYS = ['lun','mar','mie','jue','vie','sab'];
 
@@ -409,6 +423,7 @@ db.ref('.info/connected').on('value', s=>{
 db.ref('cobros').on('value', snap=>{
   cobrosDB = snap.val() || {};
   renderTabla();
+  renderZonas();
 });
 db.ref('recibos').on('value', snap=>{
   recibosDB = snap.val() || {};
@@ -449,6 +464,34 @@ function actualizarAlertaOficina(){
 }
 
 /* ---------- Tab Seguimiento ---------- */
+var zonaFiltro = 'all';
+function setZona(z, el){
+  zonaFiltro = z;
+  document.querySelectorAll('.zona-card').forEach(x=>x.classList.remove('act'));
+  el.classList.add('act');
+  renderTabla();
+}
+function renderZonas(){
+  const allList = VD.map(v=>({ ...v, cob: sumCobrado(normKey(v.n)) }));
+  const totAll = allList.reduce((s,v)=>s+v.t,0);
+  document.getElementById('zall-v').textContent = fmtM(totAll);
+  document.getElementById('zall-s').textContent = allList.length+' vendedores';
+  ['CDMX','MORELOS','PUEBLA'].forEach(z=>{
+    const zl = allList.filter(v=>v.z===z);
+    const zt = zl.reduce((s,v)=>s+v.t,0);
+    const zc = zl.reduce((s,v)=>s+v.cob,0);
+    const el = document.getElementById('z'+z.toLowerCase());
+    if (el){
+      el.querySelector('.zona-val').textContent = fmtM(zt);
+      el.querySelector('.zona-sub').textContent = zl.length+' vendedores · '+(zt>0?((zc/zt)*100).toFixed(1):'0.0')+'% cobrado';
+    }
+  });
+}
+function setWk(){
+  const n = new Date(), s = new Date(n.getFullYear(),0,1);
+  const w = Math.ceil(((n-s)/864e5 + s.getDay()+1)/7);
+  document.getElementById('wk').textContent = 'Sem '+w+' · '+n.getFullYear();
+}
 function ordSeg(col){
   if (segSort.col === col) segSort.dir *= -1; else { segSort.col = col; segSort.dir = 1; }
   renderTabla();
@@ -456,7 +499,7 @@ function ordSeg(col){
 function renderTabla(){
   const tbody = document.getElementById('tb');
   let tT=0, tC=0;
-  let filas = VD.map(v=>{
+  let filas = VD.filter(v=> zonaFiltro==='all' || v.z===zonaFiltro).map(v=>{
     const key = normKey(v.n);
     const cob = sumCobrado(key);
     const fal = Math.max(0, v.t - cob);
@@ -479,7 +522,7 @@ function renderTabla(){
 
   const tF = Math.max(0, tT-tC);
   document.getElementById('cT').textContent = fmtM(tT);
-  document.getElementById('cV').textContent = VD.length+' vendedores piloto';
+  document.getElementById('cV').textContent = filas.length+' vendedores'+(zonaFiltro!=='all'?' · '+zonaFiltro:' piloto');
   document.getElementById('cC').textContent = tC>0?fmtM(tC):'$0';
   document.getElementById('cCP').textContent = (tT>0?((tC/tT)*100).toFixed(1):'0.0')+'% del total';
   document.getElementById('cF').textContent = fmtM(tF);
@@ -703,6 +746,8 @@ function exportarRecon(){
 }
 
 poblarFiltroVendedor();
+setWk();
+renderZonas();
 </script>
 </body>
 </html>
