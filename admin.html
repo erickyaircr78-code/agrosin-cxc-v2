@@ -38,6 +38,17 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .bb-in{background:#dbeafe;color:#1e40af;}.bb-az{background:#fef3c7;color:#92400e;}.bb-bn{background:#dcfce7;color:#166534;}.bb-bv{background:#ede9fe;color:#4c1d95;}.bb-sc{background:#fce7f3;color:#9d174d;}.bb-bm{background:#fff7ed;color:#9a3412;}.bb-sa{background:#f0fdf4;color:#14532d;}.bb-br{background:#fef2f2;color:#991b1b;}.bb-ot{background:var(--str);color:var(--ink3);}
 .bpanel{padding:14px 18px 16px;display:none;}
 .bpanel.show{display:block;}
+.lpnl{background:var(--sur);border:1px solid var(--brd);border-radius:8px;box-shadow:var(--shd);margin-top:16px;overflow:hidden;}
+.lhdr{background:#f0f7ff;border-bottom:1px solid #bfdbfe;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;}
+.lttl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--acc);}
+.lhr{display:grid;grid-template-columns:150px 85px 105px 110px 1fr;padding:5px 18px;gap:6px;background:#e8f0fe;border-bottom:1px solid #bfdbfe;font-size:9px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:1px;}
+.lbody{max-height:240px;overflow-y:auto;}
+.lrow{display:grid;grid-template-columns:150px 85px 105px 110px 1fr;padding:7px 18px;gap:6px;border-bottom:1px solid var(--brd);font-size:11px;align-items:center;}
+.lrow:last-child{border-bottom:none;}
+.lv{font-weight:700;color:var(--ink);}
+.la{font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--grn);}
+.lt{color:var(--ink2);}
+.lts{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink3);}
 .tb{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3);}
 .tb-l{display:flex;align-items:center;gap:14px;}
 .brand{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3px;}
@@ -212,6 +223,14 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
         <div class="bkpis" id="bkpis"></div>
         <div style="padding:14px 18px 16px;"><div id="bpanel-bancos" class="bpanel show"></div><div id="bpanel-vendedores" class="bpanel"></div></div>
       </div>
+    </div>
+    <div class="lpnl">
+      <div class="lhdr">
+        <div class="lttl">📨 Capturas en tiempo real</div>
+        <span style="font-size:10px;color:var(--acc)">Depósitos confirmados — dinero ya en el banco</span>
+      </div>
+      <div class="lhr"><span>Vendedor</span><span>Banco</span><span>Monto</span><span>Tipo</span><span>Hora</span></div>
+      <div class="lbody" id="lbody"><div class="remp">Esperando depósitos confirmados…</div></div>
     </div>
   </div>
 
@@ -488,6 +507,7 @@ db.ref('recibos').on('value', snap=>{
 db.ref('depositos').on('value', snap=>{
   depositosDB = snap.val() || {};
   renderReconciliacion();
+  renderLog();
   if (document.getElementById('bpnl-body') && document.getElementById('bpnl-body').style.display !== 'none') renderBancos();
 });
 db.ref('entregasOficina').on('value', snap=>{
@@ -526,6 +546,7 @@ function setZona(z, el){
   document.querySelectorAll('.zona-card').forEach(x=>x.classList.remove('act'));
   el.classList.add('act');
   renderTabla();
+  renderLog();
   if (document.getElementById('bpnl-body').style.display !== 'none') renderBancos();
 }
 function renderZonas(){
@@ -544,6 +565,19 @@ function renderZonas(){
     }
   });
 }
+/* ---------- Capturas en tiempo real (depósitos confirmados) ---------- */
+function renderLog(){
+  const b = document.getElementById('lbody');
+  const vz = zonaFiltro==='all' ? null : new Set(VD.filter(v=>v.z===zonaFiltro).map(v=>normKey(v.n)));
+  let deps = Object.values(depositosDB).filter(d => !vz || vz.has(normKey(d.vendor||'')));
+  if (!deps.length){ b.innerHTML = '<div class="remp">Esperando depósitos confirmados…</div>'; return; }
+  deps = deps.slice().sort((a,b)=> b.ts - a.ts).slice(0,50);
+  b.innerHTML = deps.map(d=>{
+    const hora = new Date(d.ts).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    return '<div class="lrow"><span class="lv">'+(d.vendor||'—')+'</span><span class="lt">'+(d.banco||'—')+'</span><span class="la">'+fmtM2(d.montoReal||0)+'</span><span class="lt">'+(d.tipo||'—')+'</span><span class="lts">'+hora+'</span></div>';
+  }).join('');
+}
+
 function setWk(){
   const n = new Date(), s = new Date(n.getFullYear(),0,1);
   const w = Math.ceil(((n-s)/864e5 + s.getDay()+1)/7);
