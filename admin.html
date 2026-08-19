@@ -49,6 +49,46 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .la{font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--grn);}
 .lt{color:var(--ink2);}
 .lts{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink3);}
+.hpnl{background:var(--sur);border:1px solid var(--brd);border-radius:8px;box-shadow:var(--shd);margin-top:16px;overflow:hidden;}
+.hhdr{background:#f0f4ff;border-bottom:1px solid #c7d5f8;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;}
+.httl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#3730a3;}
+.hbody{max-height:480px;overflow-y:auto;}
+.hsem{border-bottom:2px solid var(--brd2);}
+.hsem-hdr{background:#eef2ff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.hsem-hdr:hover{background:#e0e7ff;}
+.hsem-ttl{font-size:11px;font-weight:700;color:#3730a3;font-family:'IBM Plex Mono',monospace;}
+.hsem-sub{font-size:10px;color:var(--ink3);}
+.hsem-body{padding:10px 18px 14px;}
+.htbl{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;}
+.htbl th{background:#1e1b4b;color:rgba(255,255,255,.8);padding:6px 8px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:1px;}
+.htbl td{padding:5px 8px;border-bottom:1px solid var(--brd);}
+.htbl tr:nth-child(even) td{background:var(--str);}
+.hana{background:#f8fafc;border:1px solid var(--brd);border-radius:6px;padding:10px 14px;margin-top:8px;}
+.hana-ttl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);margin-bottom:8px;}
+.hana-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.hana-item{background:var(--sur);border-radius:6px;padding:8px 10px;border:1px solid var(--brd);}
+.hana-lbl{font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.hana-val{font-size:13px;font-weight:700;font-family:'IBM Plex Mono',monospace;}
+.hbadge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;}
+.hb-ok{background:#dcfce7;color:#166534;}.hb-bad{background:#fee2e2;color:#991b1b;}
+.npnl{background:var(--sur);border:1px solid var(--brd);border-radius:8px;box-shadow:var(--shd);margin-top:16px;overflow:hidden;}
+.nhdr{background:#fffbeb;border-bottom:1px solid #fde68a;padding:10px 18px;}
+.nttl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#92600a;}
+.nbdy{padding:14px 18px;}
+.ngrd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-bottom:12px;}
+.nc{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:9px 12px;}
+.ncv{font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#92600a;margin-bottom:3px;}
+.nct{color:var(--ink2);font-size:12px;line-height:1.5;}
+.ncf{display:flex;align-items:center;justify-content:space-between;margin-top:4px;}
+.ncts{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink3);}
+.ncd{background:none;border:none;color:var(--ink3);cursor:pointer;font-size:12px;}
+.ncd:hover{color:var(--red);}
+.nadd{display:flex;gap:8px;flex-wrap:wrap;}
+.nsl,.nin{padding:6px 10px;border:1px solid var(--brd2);border-radius:4px;font-size:11px;font-family:'IBM Plex Sans',sans-serif;outline:none;}
+.nsl{width:180px;}.nin{flex:1;min-width:200px;}
+.nsl:focus,.nin:focus{border-color:var(--acc);}
+.nabt{padding:6px 14px;border-radius:4px;border:none;background:#92600a;color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;}
+.nabt:hover{background:#7a4f08;}
 .tb{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3);}
 .tb-l{display:flex;align-items:center;gap:14px;}
 .brand{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3px;}
@@ -156,6 +196,7 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   <div class="tb-r">
     <div class="cbx"><span class="cdot" id="cdot"></span><span id="clbl">Conectando…</span></div>
     <div class="wk" id="wk">—</div>
+    <button style="padding:5px 12px;border-radius:4px;border:1px solid rgba(255,255,255,.18);background:transparent;color:rgba(255,255,255,.45);font-size:11px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;" onclick="confirmarNuevaSemana()">↺ Nueva semana</button>
   </div>
 </div>
 
@@ -231,6 +272,21 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
       </div>
       <div class="lhr"><span>Vendedor</span><span>Banco</span><span>Monto</span><span>Tipo</span><span>Hora</span></div>
       <div class="lbody" id="lbody"><div class="remp">Esperando depósitos confirmados…</div></div>
+    </div>
+    <div class="hpnl" id="hpnl">
+      <div class="hhdr"><div class="httl">📅 Historial Semanal</div><span style="font-size:10px;color:#3730a3">Registro acumulado semana a semana</span></div>
+      <div class="hbody" id="hbody"><div class="remp">Sin semanas guardadas aún.</div></div>
+    </div>
+    <div class="npnl">
+      <div class="nhdr"><div class="nttl">📋 Notas de administrador</div></div>
+      <div class="nbdy">
+        <div class="ngrd" id="ngrd"><div style="color:var(--ink3);font-size:12px;grid-column:1/-1;">Sin notas.</div></div>
+        <div class="nadd">
+          <select class="nsl" id="nsl"></select>
+          <input class="nin" id="nin" placeholder="Escribe una nota…" onkeydown="if(event.key==='Enter')addNota()">
+          <button type="button" class="nabt" onclick="addNota()">+ Agregar</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -940,9 +996,97 @@ function exportarRecon(){
   a.click();
 }
 
+/* ---------- Nueva Semana + Historial ---------- */
+function confirmarNuevaSemana(){
+  if (!confirm('¿Cerrar semana?\n\n1) Se guardará el historial.\n2) Se borrarán cobros, recibos, depósitos y entregas actuales.\n\nAsegúrate de haber exportado el Excel primero.')) return;
+  const lista = VD.map(v=>{
+    const key = normKey(v.n);
+    const cob = sumCobrado(key);
+    return { n:v.n, z:v.z, t:v.t, cob, fal: Math.max(0, v.t-cob), p: pct(v.t, cob) };
+  });
+  const semKey = 'sem_' + new Date().toISOString().slice(0,10).replace(/-/g,'');
+  const semLabel = new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
+  const totT = lista.reduce((s,v)=>s+v.t,0);
+  const totCob = lista.reduce((s,v)=>s+v.cob,0);
+  const vendedoresData = {};
+  lista.forEach(v=>{
+    const nom = normKey(v.n);
+    const misRecibos = Object.values(recibosDB).filter(r=> normKey(r.vendor||'')===nom);
+    vendedoresData[v.n] = { zona:v.z, cartera:Math.round(v.t), cobrado:Math.round(v.cob), falta:Math.round(v.fal), pct:parseFloat(v.p.toFixed(1)), registros: misRecibos.length, usoFormulario: misRecibos.length>0 };
+  });
+  const activos = lista.filter(v=>v.cob>0).length;
+  const usaron = lista.filter(v=> Object.values(recibosDB).some(r=> normKey(r.vendor||'')===normKey(v.n))).length;
+  const histEntry = {
+    fecha: semLabel, timestamp: Date.now(),
+    totCartera: Math.round(totT), totCobrado: Math.round(totCob),
+    pctCobrado: totT>0 ? parseFloat(((totCob/totT)*100).toFixed(1)) : 0,
+    vendedoresActivos: activos, vendedoresInactivos: lista.length-activos,
+    usaronFormulario: usaron, noUsaronFormulario: lista.length-usaron,
+    vendedores: vendedoresData
+  };
+  db.ref('historial/'+semKey).set(histEntry).then(()=>{
+    db.ref('cobros').remove(); db.ref('recibos').remove(); db.ref('depositos').remove(); db.ref('entregasOficina').remove();
+    renderHistorial();
+    alert('Semana guardada en historial ✓');
+  }).catch(()=>{
+    db.ref('cobros').remove(); db.ref('recibos').remove(); db.ref('depositos').remove(); db.ref('entregasOficina').remove();
+    alert('Semana reseteada (no se pudo guardar el historial) ✓');
+  });
+}
+function renderHistorial(){
+  const b = document.getElementById('hbody');
+  db.ref('historial').orderByChild('timestamp').once('value', snap=>{
+    const sems = [];
+    snap.forEach(c=> sems.unshift({ key:c.key, data:c.val() }));
+    if (!sems.length){ b.innerHTML = '<div class="remp">Sin semanas guardadas aún.</div>'; return; }
+    b.innerHTML = sems.map((s,idx)=>{
+      const d = s.data;
+      const vArr = d.vendedores ? Object.keys(d.vendedores).map(k=>({ n:k, ...d.vendedores[k] })).sort((a,b)=>b.cobrado-a.cobrado) : [];
+      const activos = vArr.filter(v=>v.cobrado>0);
+      const inactivos = vArr.filter(v=>v.cobrado===0);
+      return '<div class="hsem"><div class="hsem-hdr" onclick="toggleSem(this)"><div><span class="hsem-ttl">'+d.fecha+'</span><span class="hsem-sub" style="margin-left:12px;">Cartera: $'+Math.round(d.totCartera).toLocaleString('es-MX')+' · '+d.pctCobrado+'% · Formulario: '+d.usaronFormulario+'/'+vArr.length+'</span></div><span style="font-size:10px;color:var(--acc)">'+(idx===0?'▼':'►')+'</span></div><div class="hsem-body" style="display:'+(idx===0?'block':'none')+'"><div class="hana"><div class="hana-ttl">Resumen</div><div class="hana-grid"><div class="hana-item"><div class="hana-lbl">Cartera</div><div class="hana-val ca">$'+Math.round(d.totCartera).toLocaleString('es-MX')+'</div></div><div class="hana-item"><div class="hana-lbl">Cobrado</div><div class="hana-val cg">$'+Math.round(d.totCobrado).toLocaleString('es-MX')+'</div></div><div class="hana-item"><div class="hana-lbl">Avance</div><div class="hana-val" style="color:'+(d.pctCobrado>=60?'var(--grn)':d.pctCobrado>=25?'#d97706':'var(--red)')+'">'+d.pctCobrado+'%</div></div><div class="hana-item"><div class="hana-lbl">Activos</div><div class="hana-val cg">'+activos.length+'</div></div><div class="hana-item"><div class="hana-lbl">Sin cobros</div><div class="hana-val cr">'+inactivos.length+'</div></div><div class="hana-item"><div class="hana-lbl">Formulario</div><div class="hana-val ca">'+d.usaronFormulario+'/'+vArr.length+'</div></div></div></div><table class="htbl" style="margin-top:10px;"><thead><tr><th>Vendedor</th><th>Zona</th><th>Cartera</th><th>Cobrado</th><th>%</th><th>Reg.</th><th>Formulario</th></tr></thead><tbody>'+
+        vArr.map(v=>{ const pc = v.pct>=60?'var(--grn)':v.pct>=25?'#d97706':'var(--red)'; return '<tr><td style="font-weight:600">'+v.n+'</td><td>'+(v.zona||'')+'</td><td class="tn">$'+Math.round(v.cartera).toLocaleString('es-MX')+'</td><td class="tn" style="color:var(--grn)">$'+Math.round(v.cobrado).toLocaleString('es-MX')+'</td><td class="tn" style="color:'+pc+'">'+v.pct+'%</td><td class="tn">'+v.registros+'</td><td style="text-align:center"><span class="hbadge '+(v.usoFormulario?'hb-ok':'hb-bad')+'">'+(v.usoFormulario?'✓ Sí':'✕ No')+'</span></td></tr>'; }).join('') +
+        '</tbody></table>'+(inactivos.length?'<div style="margin-top:8px;padding:8px 12px;background:#fee2e2;border-radius:6px;font-size:11px;color:#991b1b;"><strong>Sin cobros:</strong> '+inactivos.map(v=>v.n).join(', ')+'</div>':'')+'</div></div>';
+    }).join('');
+  });
+}
+function toggleSem(el){
+  const body = el.nextElementSibling, arrow = el.querySelector('span:last-child');
+  if (body.style.display === 'none'){ body.style.display='block'; arrow.textContent='▼'; }
+  else { body.style.display='none'; arrow.textContent='►'; }
+}
+
+/* ---------- Notas de administrador (localStorage, igual que producción) ---------- */
+var notas = JSON.parse(localStorage.getItem('ags_notas_piloto')||'[]');
+function poblarSelNotas(){
+  const sel = document.getElementById('nsl');
+  if (sel) sel.innerHTML = '<option value="">— Vendedor —</option>' + VD.map(v=>'<option value="'+v.n+'">'+v.n+' ('+v.z+')</option>').join('');
+}
+function renderNotas(){
+  const g = document.getElementById('ngrd');
+  if (!notas.length){ g.innerHTML = '<div style="color:var(--ink3);font-size:12px;grid-column:1/-1;">Sin notas.</div>'; return; }
+  g.innerHTML = notas.map((n,i)=>'<div class="nc"><div class="ncv">'+n.vendor+'</div><div class="nct">'+n.text+'</div><div class="ncf"><span class="ncts">'+n.time+'</span><button type="button" class="ncd" onclick="delNota('+i+')">✕</button></div></div>').join('');
+}
+function addNota(){
+  const v = document.getElementById('nsl').value, t = document.getElementById('nin').value.trim();
+  if (!v || !t){ alert('Selecciona vendedor y escribe la nota'); return; }
+  notas.unshift({ vendor:v, text:t, time: new Date().toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) });
+  localStorage.setItem('ags_notas_piloto', JSON.stringify(notas));
+  document.getElementById('nin').value = '';
+  renderNotas();
+}
+function delNota(i){
+  notas.splice(i,1);
+  localStorage.setItem('ags_notas_piloto', JSON.stringify(notas));
+  renderNotas();
+}
+
 poblarFiltroVendedor();
 setWk();
 renderZonas();
+renderHistorial();
+poblarSelNotas();
+renderNotas();
 </script>
 </body>
 </html>
