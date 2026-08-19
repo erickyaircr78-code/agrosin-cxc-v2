@@ -206,7 +206,7 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   <div class="card"><div class="clbl">Total Cartera (piloto)</div><div class="cval ca" id="cT">—</div><div class="csub" id="cV">—</div></div>
   <div class="card"><div class="clbl">Total Cobrado</div><div class="cval cg" id="cC">—</div><div class="csub" id="cCP">—</div></div>
   <div class="card"><div class="clbl">Falta Cobrar</div><div class="cval cr" id="cF">—</div><div class="csub" id="cFP">—</div></div>
-  <div class="card"><div class="clbl">Sin confirmar &gt;48h</div><div class="cval co" id="cA">—</div><div class="csub">recibos atrasados</div></div>
+  <div class="card"><div class="clbl">En Alerta (&lt;20%)</div><div class="cval co" id="cA">—</div><div class="csub">vendedores rezagados</div></div>
 </div>
 
 <div class="zona-cards">
@@ -300,6 +300,9 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
         <div class="asub" id="alertaSubRecon">todavía sin entregar en oficina</div>
       </div>
     </div>
+    <div id="badgeAtrasadosRecon" style="display:none;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:6px;padding:7px 14px;font-size:11px;font-weight:600;margin-bottom:12px;">
+      ⏱ <span id="txtAtrasadosRecon">0</span> recibos sin confirmar hace más de 48 horas
+    </div>
     <div class="pnlHdr">
       <span class="pnlSub">Cobrado (recibos) vs. confirmado (banco / oficina) — clic en un encabezado para ordenar</span>
       <button type="button" class="btnExport" onclick="exportarRecon()">⬇ Exportar a Excel</button>
@@ -339,6 +342,9 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
         <div class="amonto" id="alertaMontoRecibos">$0.00</div>
         <div class="asub" id="alertaSubRecibos">todavía sin entregar en oficina</div>
       </div>
+    </div>
+    <div id="badgeAtrasadosRecibos" style="display:none;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:6px;padding:7px 14px;font-size:11px;font-weight:600;margin-bottom:12px;">
+      ⏱ <span id="txtAtrasadosRecibos">0</span> recibos sin confirmar hace más de 48 horas
     </div>
     <div class="pnlHdr">
       <span class="pnlSub">Todos los cobros registrados, en tiempo real — clic en un encabezado para ordenar</span>
@@ -789,6 +795,8 @@ function renderTabla(){
   document.getElementById('cC').textContent = tC>0?fmtM(tC):'$0';
   document.getElementById('cCP').textContent = (tT>0?((tC/tT)*100).toFixed(1):'0.0')+'% del total';
   document.getElementById('cF').textContent = fmtM(tF);
+  const alts = filas.filter(f=> f.p<20 && f.cob>0).length;
+  document.getElementById('cA').textContent = alts;
   document.getElementById('cFP').textContent = (tT>0?((tF/tT)*100).toFixed(1):'0.0')+'% pendiente';
 }
 
@@ -801,7 +809,16 @@ function renderRecibos(){
   const items = Object.entries(recibosDB).map(([id,v])=>({...v,id}));
   const cont = document.getElementById('recibosBody');
   const atrasados48 = items.filter(r => (r.estado==='pendiente'||r.estado==='en_transito_oficina') && (Date.now()-r.ts) > 48*3600*1000).length;
-  document.getElementById('cA').textContent = atrasados48;
+  ['Recon','Recibos'].forEach(function(suf){
+    const badge = document.getElementById('badgeAtrasados'+suf);
+    if (!badge) return;
+    if (atrasados48 > 0){
+      badge.style.display = 'block';
+      document.getElementById('txtAtrasados'+suf).textContent = atrasados48;
+    } else {
+      badge.style.display = 'none';
+    }
+  });
 
   // Aplicar filtros de periodo y vendedor
   const itemsFiltrados = items.filter(r =>
@@ -1143,6 +1160,26 @@ function exportarGeneral(){
   ws2['!cols'] = [{wch:22},{wch:9},{wch:16},{wch:14},{wch:16},{wch:14},{wch:16},{wch:12}];
   for (let r2=0; r2<rows2.length; r2++){ const a2 = XLSX.utils.encode_cell({r:r2+1,c:3}); if (ws2[a2]) ws2[a2].z = fmtP; }
   XLSX.utils.book_append_sheet(wb, ws2, 'Detalle de Recibos');
+
+  const bancos3 = {};
+  Object.values(depositosDB).forEach(d=>{
+    const b = (d.banco||'Sin banco').trim();
+    if (!bancos3[b]) bancos3[b] = { total:0, tx:0, vendedores:new Set() };
+    bancos3[b].total += (+d.montoReal||0);
+    bancos3[b].tx++;
+    if (d.vendor) bancos3[b].vendedores.add(d.vendor.trim());
+  });
+  const arrBancos3 = Object.keys(bancos3).map(b=>({ b, ...bancos3[b] })).sort((a,b)=>b.total-a.total);
+  const hdr3 = ['Banco','Total Depositado (semana)','# Depósitos','Vendedores que lo usaron'];
+  const rows3 = arrBancos3.map(x=> [x.b, p0(x.total), x.tx, [...x.vendedores].join(' | ')]);
+  const totBancos3 = arrBancos3.reduce((s,x)=>s+x.total,0);
+  const totTx3 = arrBancos3.reduce((s,x)=>s+x.tx,0);
+  rows3.push(['TOTAL', totBancos3, totTx3, '']);
+  if (arrBancos3.length===0) rows3.length=0, rows3.push(['Sin depósitos confirmados','','','']);
+  const ws3 = XLSX.utils.aoa_to_sheet([hdr3].concat(rows3));
+  ws3['!cols'] = [{wch:16},{wch:22},{wch:14},{wch:40}];
+  for (let r3=0; r3<rows3.length; r3++){ const a3 = XLSX.utils.encode_cell({r:r3+1,c:1}); if (ws3[a3]) ws3[a3].z = fmtP; }
+  XLSX.utils.book_append_sheet(wb, ws3, 'Consolidado por Banco');
 
   XLSX.writeFile(wb, 'AGROSIN_PILOTO_'+fecha+'.xlsx');
 }
