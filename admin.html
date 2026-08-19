@@ -28,7 +28,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink
 .csub{font-size:10px;color:var(--ink3);margin-top:2px;}
 .ca{color:var(--acc);}.cg{color:var(--grn);}.cr{color:var(--red);}.co{color:var(--org);}
 
-.alerta-oficina{display:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border-radius:10px;padding:16px 20px;margin:16px 22px 0;box-shadow:0 4px 20px rgba(220,38,38,.4);align-items:center;gap:16px;animation:pulseAlert 2s infinite;}
+.alerta-oficina{display:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border-radius:10px;padding:16px 20px;margin:0 0 14px;box-shadow:0 4px 20px rgba(220,38,38,.4);align-items:center;gap:16px;animation:pulseAlert 2s infinite;}
 .alerta-oficina.show{display:flex;}
 @keyframes pulseAlert{0%,100%{box-shadow:0 4px 20px rgba(220,38,38,.4);}50%{box-shadow:0 4px 34px rgba(220,38,38,.75);}}
 .alerta-oficina .aico{font-size:34px;flex-shrink:0;}
@@ -120,14 +120,6 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   <div class="card"><div class="clbl">Sin confirmar &gt;48h</div><div class="cval co" id="cA">—</div><div class="csub">recibos atrasados</div></div>
 </div>
 
-<div class="alerta-oficina" id="alertaOficina">
-  <div class="aico">⚠️</div>
-  <div class="atxt">
-    <div class="amonto" id="alertaMonto">$0.00</div>
-    <div class="asub" id="alertaSub">todavía sin entregar en oficina</div>
-  </div>
-</div>
-
 <div class="main">
   <div class="tabsAdmin">
     <button type="button" class="tabAdminBtn act" id="tabBtnSeg" onclick="irTabAdmin('seg')">📊 Seguimiento</button>
@@ -155,6 +147,13 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   </div>
 
   <div class="panelAdmin" id="panelRecon">
+    <div class="alerta-oficina" id="alertaOficinaRecon">
+      <div class="aico">⚠️</div>
+      <div class="atxt">
+        <div class="amonto" id="alertaMontoRecon">$0.00</div>
+        <div class="asub" id="alertaSubRecon">todavía sin entregar en oficina</div>
+      </div>
+    </div>
     <div class="pnlHdr">
       <span class="pnlSub">Cobrado (recibos) vs. confirmado (banco / oficina) — clic en un encabezado para ordenar</span>
       <button type="button" class="btnExport" onclick="exportarRecon()">⬇ Exportar a Excel</button>
@@ -188,6 +187,13 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   </div>
 
   <div class="panelAdmin" id="panelRecibos">
+    <div class="alerta-oficina" id="alertaOficinaRecibos">
+      <div class="aico">⚠️</div>
+      <div class="atxt">
+        <div class="amonto" id="alertaMontoRecibos">$0.00</div>
+        <div class="asub" id="alertaSubRecibos">todavía sin entregar en oficina</div>
+      </div>
+    </div>
     <div class="pnlHdr">
       <span class="pnlSub">Todos los cobros registrados, en tiempo real — clic en un encabezado para ordenar</span>
       <button type="button" class="btnExport" onclick="exportarRecibos()">⬇ Exportar a Excel</button>
@@ -226,6 +232,17 @@ tbody td{padding:8px 10px;font-size:12px;white-space:nowrap;border-right:1px sol
   </div>
 </div>
 
+<div style="max-width:900px;margin:40px auto 20px;padding:16px;border:2px dashed #d33;border-radius:10px;background:#fff5f5;text-align:center;">
+  <div style="font-weight:700;color:#b00020;margin-bottom:8px;">🧪 Zona de pruebas</div>
+  <button type="button" onclick="confirmarBorradoPruebas()" style="background:#d33;color:#fff;border:none;padding:12px 24px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;">
+    🗑️ Borrar datos de prueba (recibos, depósitos, entregas)
+  </button>
+  <div style="font-size:12px;color:#666;margin-top:10px;">
+    Borra únicamente los registros de práctica. NO afecta la cartera de vendedores.<br>
+    Pide PIN de confirmación. Acción irreversible.
+  </div>
+</div>
+
 <script>
 /* ⚠️ MISMA CONFIGURACIÓN QUE PILOTO_index.html — reemplazar al crear el proyecto real */
 const FIREBASE_CONFIG_PILOTO = {
@@ -239,6 +256,37 @@ const FIREBASE_CONFIG_PILOTO = {
 };
 firebase.initializeApp(FIREBASE_CONFIG_PILOTO);
 const db = firebase.database();
+
+/* ---------- Borrado de datos de prueba (solo piloto) ---------- */
+const PIN_BORRAR_PRUEBAS = '1234'; // mismo PIN de prueba — cambiar cuando el piloto deje de ser solo práctica
+
+function confirmarBorradoPruebas(){
+  const paso1 = confirm(
+    '⚠️ Esto va a borrar TODOS los recibos, depósitos y entregas de oficina registrados en el piloto.\n\n' +
+    'NO afecta la cartera ni los saldos de los vendedores.\n\n' +
+    'Esta acción NO se puede deshacer.\n\n¿Deseas continuar?'
+  );
+  if (!paso1) return;
+
+  const pin = prompt('Escribe el PIN de administrador para confirmar el borrado:');
+  if (pin === null) return; // canceló
+  if (pin !== PIN_BORRAR_PRUEBAS){
+    alert('PIN incorrecto. No se borró nada.');
+    return;
+  }
+
+  Promise.all([
+    db.ref('recibos').remove(),
+    db.ref('depositos').remove(),
+    db.ref('entregasOficina').remove(),
+    db.ref('cobros').remove()
+  ]).then(()=>{
+    alert('✅ Datos de prueba borrados. El piloto quedó limpio para empezar de nuevo.');
+    location.reload();
+  }).catch(err=>{
+    alert('❌ Hubo un error al borrar: ' + err.message);
+  });
+}
 
 /* ⚠️ Actualizar cada lunes con los saldos reales de estos vendedores */
 const VD = [
@@ -386,15 +434,18 @@ function sumCobrado(key){
 function actualizarAlertaOficina(){
   const pendientes = Object.values(entregasDB).filter(e => e.estado === 'pendiente');
   const total = pendientes.reduce((s,e)=> s + (+e.totalCobrado||0), 0);
-  const cont = document.getElementById('alertaOficina');
-  if (total > 0.5){
-    cont.classList.add('show');
-    document.getElementById('alertaMonto').textContent = fmtM2(total);
-    document.getElementById('alertaSub').textContent =
-      pendientes.length + (pendientes.length===1?' entrega declarada, todavía sin confirmar con PIN en oficina':' entregas declaradas, todavía sin confirmar con PIN en oficina');
-  } else {
-    cont.classList.remove('show');
-  }
+  const subTxt = pendientes.length + (pendientes.length===1?' entrega declarada, todavía sin confirmar con PIN en oficina':' entregas declaradas, todavía sin confirmar con PIN en oficina');
+  ['Recon','Recibos'].forEach(function(suf){
+    const cont = document.getElementById('alertaOficina'+suf);
+    if (!cont) return;
+    if (total > 0.5){
+      cont.classList.add('show');
+      document.getElementById('alertaMonto'+suf).textContent = fmtM2(total);
+      document.getElementById('alertaSub'+suf).textContent = subTxt;
+    } else {
+      cont.classList.remove('show');
+    }
+  });
 }
 
 /* ---------- Tab Seguimiento ---------- */
